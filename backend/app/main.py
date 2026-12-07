@@ -1,11 +1,17 @@
 import asyncio
-from contextlib import asynccontextmanager
+import os
+from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
+from pathlib import Path
 from time import time
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 
+from backend.app.detection import DetectionConfig
+from backend.app.detection_api import router as detection_router
+from backend.app.incidents import Store
+from backend.app.worker import Worker
 from backend.app.telemetry import (
     QUERIES, SERVICES, Metrics, RequestLog, Service, ServiceMetrics, TraceSummary,
     prometheus_query, read_json, samples,
@@ -18,10 +24,27 @@ SOURCE_ERRORS = (httpx.HTTPError, ValueError, KeyError, TypeError)
 async def lifespan(app: FastAPI):
     async with httpx.AsyncClient(timeout=httpx.Timeout(3, connect=1), trust_env=False) as client:
         app.state.client = client
-        yield
+        state = os.getenv("INCIDENTIQ_STATE_DIR")
+        app.state.detection = None
+        if not state:
+            yield
+            return
+        config = DetectionConfig.model_validate_json(os.getenv("INCIDENTIQ_DETECTION_CONFIG") or "{}")
+        store = Store(Path(state) / "detection.sqlite3")
+        worker = Worker(store, config, Path(os.getenv("INCIDENTIQ_ARTIFACTS", ".incidentiq/artifacts")))
+        await asyncio.to_thread(worker.load_model)
+        app.state.detection = worker
+        task = asyncio.create_task(worker.run(client))
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
 
-app = FastAPI(title="IncidentIQ", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="IncidentIQ", version="0.2.0", lifespan=lifespan)
+app.include_router(detection_router)
 
 
 @app.get("/health")

@@ -3,7 +3,7 @@
 import json
 from collections.abc import Callable
 from time import monotonic, sleep
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -37,7 +37,7 @@ def until(check: Callable, timeout: float = 60):
         try:
             if result := check():
                 return result
-        except URLError as exc:
+        except OSError as exc:
             last_error = exc
         sleep(2)
     raise RuntimeError(f"Timed out waiting for {check.__name__}. Last HTTP error: {last_error}")

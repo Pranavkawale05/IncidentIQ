@@ -43,3 +43,44 @@ The script checked that all three direct Prometheus scrape targets were up. Jaeg
 ### Next phase
 
 After Phase 1 review, use aligned telemetry windows to gather separate healthy, validation and test runs for the threshold and Isolation Forest comparison. Keep scenario ground truth in evaluation data outside the detection input.
+
+## Phase 2 — Detection and incident store
+
+Implemented the aligned Prometheus worker, causal features, threshold, Z-score, EWMA and Isolation Forest scoring, SQLite incident lifecycle, typed read endpoints and additional React views. Phase 1 routes and the telemetry demo remain available.
+
+### Verification
+
+| Command | Result |
+| --- | --- |
+| `docker compose config -q` | Passed |
+| `.venv/bin/python -m pytest -q` | 22 passed, including all 13 Phase 1 tests. Existing Starlette TestClient deprecation warning appeared once |
+| `.venv/bin/python -m pip --disable-pip-version-check --no-cache-dir check` | No broken requirements |
+| `npm --prefix frontend run build` | TypeScript and Vite production build passed |
+| `python3.11 -m evaluation.collect --output evaluation/data/phase2-seed42` | Collected 459 aligned service observations from six runs, including two validation faults and three held-out faults |
+| `.venv/bin/python -m evaluation.train --data evaluation/data/phase2-seed42` | Fit on 87 healthy feature windows and calibrated on 48 healthy and 36 fault validation windows. A seeded rerun reproduced the serialized estimator byte for byte |
+| `.venv/bin/python -m evaluation.evaluate --data evaluation/data/phase2-seed42` | Scored 72 eligible healthy and 54 eligible fault samples. Threshold F1 98.1%, Z-score 57.9%, EWMA 50.0%, Isolation Forest 74.5% |
+| `docker compose --progress plain up -d --no-deps --build backend frontend` | Built and started the updated backend and frontend on ARM64, preserving the existing demo and telemetry containers |
+| `python3.11 scripts/verify_phase2.py` | Checkout 200 → simulated 503 → 200. Exactly one incident per affected service. The same three records transitioned to recovered and the inventory score history retained the anomaly |
+| `python3.11 scripts/verify_phase1.py` | Passed on the Phase 2 stack. Prometheus and checkout recovered after reset, and Jaeger trace `c5c9fee67825f805f7219c1d4e4859f0` had seven spans and matched the inventory JSON log |
+| `docker compose restart backend` followed by read API checks | Isolation Forest reloaded, all three original incident IDs remained recovered, and the active incident list was empty |
+| `docker compose stats --no-stream` | Approximately 528 MiB total container memory, including 105 MiB for the backend. One local snapshot, excluding Docker Desktop |
+
+### Live evidence
+
+The threshold detector opened all three incidents at 08:35:33 UTC on December 7, 2026. Evidence is the 30-second rolling error ratio at confirmation.
+
+| Service | Incident ID | 5xx at detection | Recovered at (UTC) |
+| --- | --- | ---: | --- |
+| Gateway | `18e64b58-03ff-4865-8d0f-93f65ad4afe3` | 40.0% | 08:36:23.732 |
+| Orders | `b5807637-8aaa-4526-8b7d-ff7acda3c2d5` | 32.0% | 08:36:27.763 |
+| Inventory | `8a761d87-f67f-46ef-b79b-8ffdb6e9486b` | 30.0% | 08:36:27.764 |
+
+The [architecture](ARCHITECTURE.md) describes features and state transitions. The [model evaluation](MODEL_EVALUATION.md) defines the sample and incident scoring rules. The [README](../README.md) records the full local procedure.
+
+### Known limitations
+
+The demonstration uses a single checkout workload and one simulated scenario. The shared Isolation Forest pools all three services. Incident confidence comes from consecutive observations, and an active record stays open while telemetry is missing. The local incident evidence stores observed service metrics and does not attribute a root cause.
+
+### Next phase
+
+After reviewing Phase 2, use observed spans and incident evidence to derive service dependencies and evaluate candidate ranking in Phase 3.

@@ -12,6 +12,7 @@ x-python: &python
   build:
     context: .
     dockerfile: infra/python.Dockerfile
+    target: lab
   init: true
   mem_limit: 128m
   logging: *logging
@@ -113,6 +114,19 @@ services:
 
   backend:
     <<: *python
+    image: incidentiq-backend:phase2
+    build:
+      context: .
+      dockerfile: infra/python.Dockerfile
+      target: backend
+    mem_limit: 256m
+    environment:
+      INCIDENTIQ_STATE_DIR: /state
+      INCIDENTIQ_ARTIFACTS: /artifacts
+      INCIDENTIQ_DETECTION_CONFIG: ${INCIDENTIQ_DETECTION_CONFIG:-}
+    volumes:
+      - detection-data:/state
+      - ./.incidentiq/artifacts:/artifacts:ro
     command: [uvicorn, 'backend.app.main:app', --host, 0.0.0.0, --no-access-log]
     ports: ['127.0.0.1:8000:8000']
     depends_on: [prometheus, jaeger, gateway]
@@ -131,3 +145,4 @@ networks:
 volumes:
   postgres-data:
   prometheus-data:
+  detection-data:
