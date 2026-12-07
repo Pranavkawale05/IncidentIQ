@@ -1,0 +1,8 @@
+**
+!requirements.txt
+!lab/
+!lab/*.py
+!backend/
+!backend/__init__.py
+!backend/app/
+!backend/app/*.py

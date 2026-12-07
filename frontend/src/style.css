@@ -1,0 +1,46 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #e8f1f0;
+  background: #10171c;
+  color-scheme: dark;
+  font-synthesis: none;
+  --muted: #a9bdc3;
+  --accent: #7ae1c6;
+  --line: #2c3e47;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem max(1.25rem, calc((100vw - 66rem) / 2));
+  border-bottom: 1px solid var(--line);
+  background: #131e25;
+}
+.brand { font-size: 1.3rem; font-weight: 750; letter-spacing: -.06em; }
+.brand span, .up { color: var(--accent); }
+.environment, .connection, .metadata, .footnote, small { font-size: .81rem; }
+.environment { letter-spacing: .12em; color: var(--muted); }
+main { max-width: 68.5rem; margin: 0 auto; padding: 3.7rem 1.25rem; }
+.intro, .metadata { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.75rem); letter-spacing: -.055em; }
+p { color: var(--muted); }
+.intro p { margin: .6rem 0 0; }
+.connection { border: 1px solid var(--line); border-radius: 2rem; color: var(--accent); padding: .5rem .8rem; }
+.offline, .notice { color: #ffc099; }
+.metadata { color: var(--muted); margin: 2.3rem 0 .8rem; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .85rem; background: #162127; }
+table { width: 100%; min-width: 35rem; border-collapse: collapse; }
+th, td { padding: 1rem 1.15rem; text-align: left; border-bottom: 1px solid var(--line); }
+thead { background: #1a2a32; color: var(--muted); font-size: .86rem; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody th { width: 23%; }
+small { display: block; margin-top: .4rem; font-weight: 400; }
+.muted { color: var(--muted); }
+.value { color: #ecf6f4; margin: 0 0 .55rem; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.trend { display: flex; align-items: end; gap: 2px; height: 1.8rem; border-bottom: 1px solid var(--line); }
+.trend i { flex: 1; background: #57bea6; border-radius: 2px 2px 0 0; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+a { color: var(--accent); text-underline-offset: .2em; }
+@media (max-width: 600px) { main { padding-top: 2rem; } }

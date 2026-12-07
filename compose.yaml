@@ -1,0 +1,133 @@
+name: incidentiq
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: '5m'
+    max-file: '2'
+
+x-python: &python
+  image: incidentiq-python:phase1
+  pull_policy: build
+  build:
+    context: .
+    dockerfile: infra/python.Dockerfile
+  init: true
+  mem_limit: 128m
+  logging: *logging
+
+x-lab: &lab
+  <<: *python
+  command: [uvicorn, 'lab.service:from_environment', --factory, --host, 0.0.0.0, --no-access-log]
+  environment: &tracing
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://collector:4318/v1/traces
+
+services:
+  postgres:
+    image: postgres:16.9-alpine
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_HOST_AUTH_METHOD: trust
+    networks: [database]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/01-inventory.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U demo -d demo']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    mem_limit: 192m
+    logging: *logging
+
+  inventory:
+    <<: *lab
+    environment:
+      <<: *tracing
+      LAB_ROLE: inventory
+      DEMO_MODE: ${DEMO_MODE:-false}
+      PGHOST: postgres
+      PGDATABASE: demo
+      PGUSER: demo
+    networks: [default, database]
+    ports: ['127.0.0.1:8011:8000']
+    depends_on:
+      postgres:
+        condition: service_healthy
+      collector:
+        condition: service_started
+
+  orders:
+    <<: *lab
+    environment:
+      <<: *tracing
+      LAB_ROLE: orders
+    depends_on: [inventory]
+
+  gateway:
+    <<: *lab
+    environment:
+      <<: *tracing
+      LAB_ROLE: gateway
+    ports: ['127.0.0.1:8010:8000']
+    depends_on: [orders]
+
+  traffic:
+    <<: *python
+    environment: *tracing
+    command: [python, -m, lab.traffic]
+    depends_on: [gateway]
+
+  collector:
+    image: otel/opentelemetry-collector:0.123.0
+    command: [--config=/etc/otelcol/config.yaml]
+    volumes:
+      - ./infra/collector.yaml:/etc/otelcol/config.yaml:ro
+    depends_on: [jaeger]
+    mem_limit: 128m
+    logging: *logging
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.65.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: 'true'
+      MEMORY_MAX_TRACES: '3000'
+    ports: ['127.0.0.1:16686:16686']
+    mem_limit: 256m
+    logging: *logging
+
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=6h
+      - --storage.tsdb.retention.size=128MB
+    volumes:
+      - ./infra/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports: ['127.0.0.1:9090:9090']
+    mem_limit: 256m
+    logging: *logging
+
+  backend:
+    <<: *python
+    command: [uvicorn, 'backend.app.main:app', --host, 0.0.0.0, --no-access-log]
+    ports: ['127.0.0.1:8000:8000']
+    depends_on: [prometheus, jaeger, gateway]
+
+  frontend:
+    build: ./frontend
+    ports: ['127.0.0.1:5173:8080']
+    depends_on: [backend]
+    mem_limit: 64m
+    logging: *logging
+
+networks:
+  database:
+    internal: true
+
+volumes:
+  postgres-data:
+  prometheus-data:
