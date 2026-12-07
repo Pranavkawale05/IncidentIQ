@@ -16,6 +16,7 @@ from backend.app.detection_api import router as detection_router
 from backend.app.incidents import Store
 from backend.app.worker import Worker
 from backend.app.rca_api import router as rca_router
+from backend.app.system_api import router as system_router
 from backend.app.rca_rank import RankingConfig
 from backend.app.rca_worker import RCAWorker
 from backend.app.telemetry import (
@@ -66,9 +67,11 @@ app = FastAPI(title="IncidentIQ", version="0.4.0", lifespan=lifespan)
 app.include_router(detection_router)
 app.include_router(rca_router)
 app.include_router(ai_router)
+app.include_router(system_router)
 
 
 @app.get("/health")
+@app.get("/api/health")
 async def health() -> dict[str, str]:
     return {"status": "ok", "service": "incidentiq"}
 

@@ -7,3 +7,7 @@ dist/
 .npm-cache/
 .incidentiq/
 evaluation/data/
+
+# Browser verification diagnostics
+frontend/test-results/
+frontend/playwright-report/

@@ -137,3 +137,27 @@ The initial localhost Ollama check found the server stopped. The real comparison
 ### Limits and next phase
 
 Measurements come from ten authored runbooks, twelve labelled retrieval queries, five authored investigation fixtures, and the owned demo. The model selects highlights from verified facts. Incomplete archives can cause abstention, and operational recommendations require human review. Phase 5 can expand the dashboard views using the existing APIs. [Workflow](AGENTIC_AI.md) · [RAG](RAG_PIPELINE.md) · [Measured evaluation](AI_EVALUATION.md)
+
+## Phase 5 — Enterprise dashboard
+
+Implemented nine deep-linkable pages with responsive navigation, API-backed telemetry, an interactive dependency graph, correlated incident filters, persisted AI workflow and report views, a read-only demo observer, measured evaluation tables, runbook search and system information. The latest UI pass corrected narrow chart labels, report-version selection during polling, retrieval mode naming and detector badges. Service score status follows the configured detector. Active correlated incident counts follow the persisted incident lifecycle.
+
+From the repository root, start the demonstration with `DEMO_MODE=true docker compose up --build -d`. Open `http://127.0.0.1:5173` and stop with `docker compose stop`.
+
+### Verification
+
+- `.venv/bin/python -m pytest -q` passed 49 tests with six dependency warnings.
+- `npm --prefix frontend run typecheck`, `npm --prefix frontend run build` and `docker compose config -q` passed. Vite reported a non-blocking React Flow module directive warning.
+- The live regression sequence passed with `python3.11 scripts/verify_phase1.py`, `python3.11 scripts/verify_phase2.py`, `python3.11 -m scripts.verify_phase3` and `python3.11 -m scripts.verify_phase4`. The database incident ranked PostgreSQL first and retained its trace evidence after recovery. The investigation used deterministic reporting with hybrid retrieval and retained two report versions.
+- The deployed browser check rendered all nine routes at 1440 px and 390 px, checked mobile horizontal overflow, and retrieved the PostgreSQL runbook from the live knowledge API.
+- Chrome Playwright passed 12 tests in 1.3 minutes, including 10 API-fixture interaction tests and two live deployment checks. The live fault test observed the database fault, anomaly, PostgreSQL attribution, all eight completed workflow nodes, report-version selection, printable citations and confirmed recovery. The system endpoint rejected browser-facing POST with HTTP 405 and the original service fault endpoint rejected an Origin-bearing request with HTTP 403.
+
+The [demo guide](DEMO_GUIDE.md) contains the exact browser test commands, local fault workflow and security controls. Live samples and trace availability follow existing retention. The lab uses terminal-only fault activation and reset. The benchmark page preserves the previous evaluation artifacts and their limitations. [Routes and screenshots](UI_DESIGN.md)
+
+### Phase 5 topology follow-up
+
+Independent MacBook verification recorded 11 of 12 Chrome tests passing. In the failing topology test the full-size canvas, controls and trace counts rendered, but the Gateway node stayed hidden. The controlled node builder omitted measured dimensions when it recreated nodes after data or selection changes. React Flow invalidated the previous measurements and handle bounds, leaving visibility dependent on initialization and ResizeObserver timing. A pre-fix run of the delayed-telemetry test passed, consistent with an intermittent failure.
+
+An initial measurement-retention patch passed three of five repetitions. The other two rendered nodes without edges, which exposed the separate dependency on measured handle bounds. The final fix supplies both dimensions and handle coordinates with every node and fits once the viewport is initialized. The test deliberately releases telemetry after the graph first renders and checks that the node and both edges remain usable, then verifies selection, edge details and Fit View. The local Docker frontend was rebuilt. Backend tests passed again with 49 passes and six dependency warnings. TypeScript and Compose validation passed, and Vite built successfully in 1.05 seconds.
+
+The final topology test passed all five isolated repetitions in 6.8 seconds. The full Chrome run passed all 12 tests in 1.4 minutes, including the deployed routes at desktop and mobile widths and the live database fault, investigation and recovery. The live test again verified HTTP 405 for POST to the system endpoint and HTTP 403 for an Origin-bearing fault activation.

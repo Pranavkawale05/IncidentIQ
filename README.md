@@ -171,6 +171,12 @@ The model download is optional and goes into this repository. Keyword-only retri
 | `GET /api/ai/provider` | Provider configuration status with model name and no secrets |
 | `GET /api/ai/evaluation` | Local evaluation output if generated |
 
+## Phase 5 dashboard
+
+The local workspace includes Overview, Live Monitoring, Service Topology, Incidents, AI Investigator, Failure Laboratory, ML Evaluation, Knowledge Base and Settings. Each page supports direct links. The browser laboratory observes the demo and provides copyable terminal commands. Report export uses the browser's Print / Save PDF action.
+
+[UI design, API routes and screenshots](docs/UI_DESIGN.md) · [Full demonstration and browser verification](docs/DEMO_GUIDE.md)
+
 ## Development checks
 
 From the repository root:

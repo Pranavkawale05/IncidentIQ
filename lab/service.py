@@ -36,6 +36,11 @@ def create_app(role: Role, demo_mode: bool = False) -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok", "service": role}
 
+    @app.get("/internal/demo-status")
+    async def demo_status() -> dict[str, int | bool]:
+        remaining = fault.remaining_seconds if demo_mode else 0
+        return {"demo_enabled": demo_mode, "active": remaining > 0, "remaining_seconds": remaining}
+
     if role == "inventory":
         @app.get("/stock")
         async def stock() -> dict[str, int | str]:

@@ -1,0 +1,279 @@
+{
+  "split_counts": {
+    "development": 2,
+    "validation": 2,
+    "test": 6
+  },
+  "healthy_controls": 1,
+  "methods": {
+    "error_rate": {
+      "top1": 0.2,
+      "top3": 0.6,
+      "mrr": 0.36666666666666664,
+      "coverage": 0.8,
+      "incorrect_attribution_rate": 0.6,
+      "insufficient_evidence_rate": 0.2,
+      "median_correct_top1_latency_seconds": 18.142084,
+      "healthy_controls_with_attribution": 0,
+      "cases": [
+        {
+          "scenario": "inventory_latency",
+          "expected": "inventory",
+          "candidates": [],
+          "rank": null,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "orders_error",
+          "expected": "orders",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory"
+          ],
+          "rank": 2,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "inventory_error",
+          "expected": "inventory",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory"
+          ],
+          "rank": 3,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "database_query_error",
+          "expected": "postgres",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory"
+          ],
+          "rank": null,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "gateway_error",
+          "expected": "gateway",
+          "candidates": [
+            "gateway",
+            "inventory",
+            "orders"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 18.142084
+        }
+      ]
+    },
+    "anomaly_score": {
+      "top1": 0.2,
+      "top3": 0.8,
+      "mrr": 0.4666666666666666,
+      "coverage": 1.0,
+      "incorrect_attribution_rate": 0.8,
+      "insufficient_evidence_rate": 0.0,
+      "median_correct_top1_latency_seconds": 18.142084,
+      "healthy_controls_with_attribution": 0,
+      "cases": [
+        {
+          "scenario": "inventory_latency",
+          "expected": "inventory",
+          "candidates": [
+            "gateway",
+            "inventory",
+            "orders"
+          ],
+          "rank": 2,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "orders_error",
+          "expected": "orders",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory"
+          ],
+          "rank": 2,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "inventory_error",
+          "expected": "inventory",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory"
+          ],
+          "rank": 3,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "database_query_error",
+          "expected": "postgres",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory"
+          ],
+          "rank": null,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "gateway_error",
+          "expected": "gateway",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 18.142084
+        }
+      ]
+    },
+    "graph": {
+      "top1": 0.6,
+      "top3": 0.8,
+      "mrr": 0.7,
+      "coverage": 0.8,
+      "incorrect_attribution_rate": 0.2,
+      "insufficient_evidence_rate": 0.2,
+      "median_correct_top1_latency_seconds": 14.100793,
+      "healthy_controls_with_attribution": 0,
+      "cases": [
+        {
+          "scenario": "inventory_latency",
+          "expected": "inventory",
+          "candidates": [
+            "inventory",
+            "orders",
+            "gateway",
+            "postgres"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 12.466408
+        },
+        {
+          "scenario": "orders_error",
+          "expected": "orders",
+          "candidates": [
+            "orders",
+            "gateway",
+            "inventory",
+            "postgres"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 14.100793
+        },
+        {
+          "scenario": "inventory_error",
+          "expected": "inventory",
+          "candidates": [
+            "inventory",
+            "orders",
+            "gateway",
+            "postgres"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 16.105585
+        },
+        {
+          "scenario": "database_query_error",
+          "expected": "postgres",
+          "candidates": [
+            "inventory",
+            "postgres",
+            "orders",
+            "gateway"
+          ],
+          "rank": 2,
+          "correct_top1_latency_seconds": null
+        },
+        {
+          "scenario": "gateway_error",
+          "expected": "gateway",
+          "candidates": [],
+          "rank": null,
+          "correct_top1_latency_seconds": null
+        }
+      ]
+    },
+    "hybrid": {
+      "top1": 1.0,
+      "top3": 1.0,
+      "mrr": 1.0,
+      "coverage": 1.0,
+      "incorrect_attribution_rate": 0.0,
+      "insufficient_evidence_rate": 0.0,
+      "median_correct_top1_latency_seconds": 16.105585,
+      "healthy_controls_with_attribution": 0,
+      "cases": [
+        {
+          "scenario": "inventory_latency",
+          "expected": "inventory",
+          "candidates": [
+            "inventory",
+            "orders",
+            "postgres",
+            "gateway"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 12.466408
+        },
+        {
+          "scenario": "orders_error",
+          "expected": "orders",
+          "candidates": [
+            "orders",
+            "inventory",
+            "postgres",
+            "gateway"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 14.100793
+        },
+        {
+          "scenario": "inventory_error",
+          "expected": "inventory",
+          "candidates": [
+            "inventory",
+            "orders",
+            "postgres",
+            "gateway"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 16.105585
+        },
+        {
+          "scenario": "database_query_error",
+          "expected": "postgres",
+          "candidates": [
+            "postgres",
+            "orders",
+            "inventory",
+            "gateway"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 16.165548
+        },
+        {
+          "scenario": "gateway_error",
+          "expected": "gateway",
+          "candidates": [
+            "gateway",
+            "orders",
+            "inventory",
+            "postgres"
+          ],
+          "rank": 1,
+          "correct_top1_latency_seconds": 18.142084
+        }
+      ]
+    }
+  }
+}

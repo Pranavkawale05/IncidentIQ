@@ -63,3 +63,9 @@ A second backend poller reads allowlisted Jaeger trace queries. It normalizes sp
 ## Phase 4 investigator
 
 The AI endpoints reserve one bounded, versioned SQLite job per correlated incident. LangGraph orchestration uses read tools against the reservation's frozen Phase 3 archive. BM25 and optional MiniLM/FAISS search the original runbooks, and a separate allowlist gates reviewed local incident history. The report generator renders deterministic claims, optionally asks a configured model to select a few claim IDs, then validates the final report. The dashboard polls actual workflow steps and reads the saved citations and report history. Detection and graph RCA run independently of optional inference. [Workflow and security](AGENTIC_AI.md) · [Retrieval](RAG_PIPELINE.md)
+
+## Phase 5 workspace
+
+The React dashboard now has nine browser routes behind a shared sidebar and status bar. It consumes the existing metrics, detection, RCA, investigator, and retrieval contracts. Shared telemetry polling uses the shell context, while route-specific evidence polls are cancelled on navigation. The topology uses lazy-loaded React Flow, and charts render actual timestamps and nullable values. Evaluation uses API results and versioned snapshots of prior measured runs.
+
+Two read-only dashboard endpoints expose backend health and local status. `/api/system` reads fixed service status endpoints and the current backend's knowledge and retention configuration. The demonstration browser has no mutation bridge. It observes faults activated via the existing terminal route. [UI architecture and routes](UI_DESIGN.md) · [Demo walkthrough](DEMO_GUIDE.md)

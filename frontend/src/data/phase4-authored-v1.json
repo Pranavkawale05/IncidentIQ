@@ -1,0 +1,105 @@
+{
+  "dataset": "phase4-authored-v1",
+  "embedding": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41:arm64-int8",
+  "retrieval": {
+    "keyword": {
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "questions": 12
+    },
+    "semantic": {
+      "recall_at_3": 1.0,
+      "mrr_at_3": 0.9027777777777778,
+      "questions": 12
+    },
+    "hybrid": {
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "questions": 12
+    }
+  },
+  "investigation": {
+    "mode": "deterministic",
+    "cases": [
+      {
+        "case": "grounded",
+        "grounded": true,
+        "cause": "postgres",
+        "expected": "postgres",
+        "steps": 8
+      },
+      {
+        "case": "missing",
+        "grounded": true,
+        "cause": null,
+        "expected": null,
+        "steps": 8
+      },
+      {
+        "case": "ambiguous",
+        "grounded": true,
+        "cause": null,
+        "expected": null,
+        "steps": 8
+      },
+      {
+        "case": "unknown-span",
+        "grounded": true,
+        "cause": null,
+        "expected": null,
+        "steps": 8
+      },
+      {
+        "case": "injection",
+        "grounded": true,
+        "cause": "postgres",
+        "expected": "postgres",
+        "steps": 8
+      }
+    ],
+    "grounded_cases": 5,
+    "valid_report_schemas": 5,
+    "valid_citations": 19,
+    "citations": 19,
+    "correct_abstentions": 3,
+    "expected_abstentions": 3,
+    "tools_succeeded": 40,
+    "tool_calls": 40,
+    "tools_empty": 9,
+    "invalid_drafts_rejected": {
+      "unsupported_number": true,
+      "invalid_citation": true,
+      "contradictory_cause": true,
+      "unverified_remediation": true
+    },
+    "median_ms": 6.13,
+    "max_ms": 8.29,
+    "real_llm_runs": 0,
+    "tokens": null
+  },
+  "local_llm_comparison": {
+    "model": "llama3:latest",
+    "attempted": 2,
+    "generated": 2,
+    "cases": [
+      {
+        "case": "Grounded",
+        "deterministic_ms": 5.9,
+        "latency_ms": 4998.1,
+        "usage": {
+          "input_tokens": 148,
+          "output_tokens": 19
+        }
+      },
+      {
+        "case": "Ambiguous",
+        "deterministic_ms": 8.26,
+        "latency_ms": 1823.04,
+        "usage": {
+          "input_tokens": 123,
+          "output_tokens": 15
+        }
+      }
+    ]
+  }
+}
