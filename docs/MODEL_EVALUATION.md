@@ -44,3 +44,39 @@ Collected December 7, 2026, 08:17:10–08:32:20 UTC on the Apple Silicon local l
 Each method scored 180 complete held-out vectors for the latency measurement. This includes 54 transition vectors excluded from the confusion matrix. For each method, the three confirmed detection delays were 9.54, 9.64 and 9.83 seconds.
 
 The fixed threshold had the highest sample F1 for this sustained HTTP 503 scenario. Z-score and EWMA confirmed the initial shifts in all three runs, while their short rolling references adapted and flagged fewer later fault samples. Isolation Forest caught 51 of 54 eligible fault samples and also marked 32 of 72 eligible healthy samples abnormal. Three fault runs and correlated windows give too little evidence for a reliable estimate on new workloads. The threshold remains the default incident policy, and the other detectors are available for live comparison.
+
+## Phase 3 local RCA evaluation
+
+The Phase 2 dataset and detector policy were preserved. The RCA collector performs two development trials, two validation trials, then a seed-shuffled test of one trial for each of the five local fault scenarios plus a healthy control. Runs require healthy threshold observations and no active incidents before injection. The driver waits at least 55 seconds after reset so the 30-second Prometheus lookback and 25-second pre-confirmation evidence allowance cannot include the previous fault. Ranking weights were fixed before held-out capture. The two pilot runs started before adding this readiness and washout gate and were excluded from the final benchmark.
+
+The driver observes live investigation snapshots for 28 seconds per trial and writes each set separately from its expected cause. Evaluation uses the first ranked snapshot per method containing the entry service gateway. This rule applies to every fault independently of ground truth. The healthy control looks for any attribution. An eligible sample here is a **whole fault trial**, distinct from a Phase 2 service window.
+
+- Top-1, Top-3 and MRR use all held-out faults as the denominator. A missing candidate or abstention contributes zero to MRR.
+- Coverage is the fraction with an attribution. Incorrect attribution is the fraction of all faults with a wrong top candidate, and insufficiency is the fraction with no attribution.
+- Localisation latency is the time from successful fault activation acknowledgement to the first captured ranked snapshot, reported only when its top candidate is correct. Polling and collection delay are included.
+- Error-rate and anomaly baselines have at most three HTTP-service candidates. Graph and hybrid can include PostgreSQL, making four. Top-3 is consequently a weak discriminator, and a baseline omitting PostgreSQL cannot localise a database fault.
+
+[Phase 3 graph, ranking and limitations](ROOT_CAUSE_ANALYSIS.md)
+
+### Measured local results
+
+Seed 42 produced ten trials on December 7, 2026. The recorded evidence contains 31 investigation snapshots, including 17 from the held-out fault trials. Replaying the normalized traces, metrics, logs, and member incidents reproduced every saved method's scores, order, and attribution status.
+
+| Method | Top-1 | Top-3 | MRR | Coverage | Incorrect attribution | Insufficient evidence | Median correct Top-1 delay |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Highest error rate | 1/5 | 3/5 | 0.367 | 4/5 | 3/5 | 1/5 | 18.14 s |
+| Highest anomaly score | 1/5 | 4/5 | 0.467 | 5/5 | 4/5 | 0/5 | 18.14 s |
+| Graph PageRank | 3/5 | 4/5 | 0.700 | 4/5 | 1/5 | 1/5 | 14.10 s |
+| Hybrid | 5/5 | 5/5 | 1.000 | 5/5 | 0/5 | 0/5 | 16.11 s |
+
+| Scenario | Expected | Error-rate #1 | Anomaly #1 | PageRank #1 | Hybrid #1 | Hybrid delay |
+| --- | --- | --- | --- | --- | --- | ---: |
+| Inventory latency | inventory | — | gateway | inventory | inventory | 12.47 s |
+| Orders local error | orders | gateway | gateway | orders | orders | 14.10 s |
+| Inventory local error | inventory | gateway | gateway | inventory | inventory | 16.11 s |
+| Database query error | postgres | gateway | gateway | inventory | postgres | 16.17 s |
+| Gateway local error | gateway | gateway | gateway | — | gateway | 18.14 s |
+
+All methods made zero attributions in the one healthy control. The graph baseline had no failed dependency edge for the gateway-local case. In the database case it placed PostgreSQL second, while the hybrid identified the failed database client span as local evidence for that query. The hybrid's five correct results come from five faults in a single topology. Independent workloads, simultaneous failures, and externally sourced traces may behave differently. The latency medians cover different subsets of correctly localized cases and should not be read as a speed comparison across identical inputs.
+
+The machine-readable result is in the local ignored directory `evaluation/data/phase3-final42/results.json`. RCAEval was researched and deferred. [Compatibility and blockers](ROOT_CAUSE_ANALYSIS.md#rcaeval-scope)

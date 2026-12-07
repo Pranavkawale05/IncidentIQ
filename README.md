@@ -1,6 +1,6 @@
 # IncidentIQ
 
-IncidentIQ is a local AIOps lab for following a checkout request across services and seeing how an inventory failure affects upstream traffic. It provides a live telemetry dashboard, a bounded inventory fault, and four anomaly detectors with an automatic incident lifecycle. It uses synthetic checkout requests against an owned demo with a real PostgreSQL read per healthy request.
+IncidentIQ is a local AIOps lab for following a checkout request across services and seeing how an inventory failure affects upstream traffic. It provides a live telemetry dashboard, bounded demo faults, four anomaly detectors, and evidence-backed root cause investigations. It uses synthetic checkout requests against an owned demo with a real PostgreSQL read per healthy request.
 
 ## Start the lab
 
@@ -14,7 +14,7 @@ DEMO_MODE=true docker compose up --build -d
 docker compose ps
 ```
 
-Omit `DEMO_MODE=true` to start with fault routes disabled. If changing the setting on an existing stack, use `docker compose up -d` with the desired setting so Compose recreates inventory when required. `.env.example` documents the setting. PostgreSQL initializes its demo SKU on first boot. The dashboard can take up to 30 seconds to populate while Prometheus collects enough scrapes.
+Omit `DEMO_MODE=true` to start with fault routes disabled. If changing the setting on an existing stack, use `docker compose up -d` with the desired setting so Compose recreates the affected demo containers when required. `.env.example` documents the setting. PostgreSQL initializes its demo SKU on first boot. The dashboard can take up to 30 seconds to populate while Prometheus collects enough scrapes.
 
 | Local address | Purpose |
 | --- | --- |
@@ -22,6 +22,7 @@ Omit `DEMO_MODE=true` to start with fault routes disabled. If changing the setti
 | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | IncidentIQ read API and OpenAPI |
 | [127.0.0.1:8010/checkout](http://127.0.0.1:8010/checkout) | Read-only demo checkout |
 | [127.0.0.1:8011](http://127.0.0.1:8011) | Inventory and optional demo fault controls |
+| [127.0.0.1:8012](http://127.0.0.1:8012) | Orders and optional demo fault controls |
 | [127.0.0.1:9090](http://127.0.0.1:9090) | Prometheus |
 | [127.0.0.1:16686](http://127.0.0.1:16686) | Jaeger |
 
@@ -71,9 +72,9 @@ To check the raw evidence, open **Status → Target health** in Prometheus or ru
 - **Metrics.** Prometheus scrapes the three business routes' counters and latency histograms every five seconds. FastAPI queries Prometheus for 30-second rolling request and 5xx rates and a histogram estimate of p95, the latency below which roughly 95% of requests completed. The dashboard polls the read API and shows two minutes of aligned samples. Missing values appear as gaps.
 - **Traces.** The OpenTelemetry SDK creates server, outbound HTTP and database spans. W3C trace context travels on the HTTP requests, so Jaeger can reconstruct the sequence. The Collector batches spans and forwards them over OTLP to Jaeger. PostgreSQL itself has no tracing agent.
 - **Logs.** Each service writes a UTC JSON record with its status, duration, trace ID and span ID. Docker retains rotated stdout logs. The API pulls the most recent records from a fixed list of service endpoints backed by bounded in-memory buffers. This gives a distinct signal for individual request outcomes without a separate log server.
-- **Resources.** The ten services have combined configured memory limits of 1,664 MiB. This excludes Docker Desktop and build overhead. Jaeger keeps up to 3,000 traces in memory, Prometheus is configured for six hours or 128 MB of retained blocks, and the lab shares one Python image, and the backend layers single-threaded ML dependencies separately.
+- **Resources.** The ten services have combined configured memory limits of 1,664 MiB. This excludes Docker Desktop and build overhead. Jaeger keeps up to 3,000 traces in memory, Prometheus is configured for six hours or 128 MB of retained blocks, the lab shares one Python image, and the backend layers single-threaded ML dependencies separately.
 
-Phase 2 scores the aligned observations and records affected services as incidents. Dependency-based root-cause ranking belongs to Phase 3. See the [architecture](docs/ARCHITECTURE.md) for the feature and detector definitions.
+Phase 2 scores the aligned observations and records affected services as incidents. Phase 3 correlates those incidents from observed trace paths and archives evidence for root cause ranking. See the [architecture](docs/ARCHITECTURE.md) for the feature and detector definitions.
 
 ## Read API
 
@@ -125,6 +126,26 @@ curl -fsS http://127.0.0.1:8000/api/models
 curl -fsS 'http://127.0.0.1:8000/api/incidents?status=active'
 curl -fsS 'http://127.0.0.1:8000/api/anomalies/history?service=inventory&limit=12'
 ```
+
+## Phase 3 root cause analysis
+
+The dashboard shows the observed dependency graph, sampled edge latency and errors, correlated incidents, ranked candidates, and archived evidence. Start the stack with `DEMO_MODE=true` for the live checks. Keep the Phase 2 Isolation Forest artifact mounted if running the Phase 2 smoke check.
+
+```sh
+python3.11 -m scripts.verify_phase3
+python3.11 -m evaluation.rca_collect --output evaluation/data/phase3-new42 --seed 42
+.venv/bin/python -m evaluation.rca_evaluate --data evaluation/data/phase3-new42 --verify-replay
+```
+
+Run the smoke test and the benchmark sequentially. Use a new output directory for each benchmark. The default schedule takes about 13 minutes and leaves the faults reset. Raw observed snapshots and ground-truth manifests are separate, ignored local files. See [ranking, graph semantics, and scenarios](docs/ROOT_CAUSE_ANALYSIS.md) and [results and protocol](docs/MODEL_EVALUATION.md).
+
+| Route | Response |
+| --- | --- |
+| `GET /api/rca/graph` | Directed graph, sampled edge statistics, coverage, and provenance |
+| `GET /api/rca/graph/edges/inventory/postgres` | Edge measurements with recent supporting trace spans |
+| `GET /api/rca/incidents?status=active` | Correlated incident summaries. Use `status=recovered` for history |
+| `GET /api/rca/incidents/{id}` | Saved incident membership, rankings, cited metrics, logs and traces |
+| `GET /api/rca/incidents/{id}/rankings` | All four rankings, evidence IDs and observed propagation paths |
 
 ## Development checks
 

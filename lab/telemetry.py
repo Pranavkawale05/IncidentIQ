@@ -59,6 +59,9 @@ def instrument(
                 response = await call_next(request)
                 status_code = response.status_code
                 return response
+            except Exception:
+                span.set_attribute("incidentiq.failure.scope", "local")
+                raise
             finally:
                 elapsed = perf_counter() - started
                 span.set_attribute("http.request.method", "GET")

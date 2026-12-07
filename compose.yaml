@@ -64,6 +64,8 @@ services:
     environment:
       <<: *tracing
       LAB_ROLE: orders
+      DEMO_MODE: ${DEMO_MODE:-false}
+    ports: ['127.0.0.1:8012:8000']
     depends_on: [inventory]
 
   gateway:
@@ -71,6 +73,7 @@ services:
     environment:
       <<: *tracing
       LAB_ROLE: gateway
+      DEMO_MODE: ${DEMO_MODE:-false}
     ports: ['127.0.0.1:8010:8000']
     depends_on: [orders]
 
@@ -123,6 +126,7 @@ services:
     environment:
       INCIDENTIQ_STATE_DIR: /state
       INCIDENTIQ_ARTIFACTS: /artifacts
+      INCIDENTIQ_RCA_CONFIG: ${INCIDENTIQ_RCA_CONFIG:-}
       INCIDENTIQ_DETECTION_CONFIG: ${INCIDENTIQ_DETECTION_CONFIG:-}
     volumes:
       - detection-data:/state

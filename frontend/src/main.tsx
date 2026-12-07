@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { DetectionPanel } from './detection';
+import { RCAPanel } from './rca';
 
 type Sample = { timestamp: string; value: number | null };
 type Service = {
@@ -122,6 +123,7 @@ function Dashboard() {
         <p className="footnote">Each trend is scaled to its own range. A dash indicates a missing estimate.</p>
       </>}
       <DetectionPanel />
+      <RCAPanel />
       <nav aria-label="Telemetry tools">
         <a href="http://127.0.0.1:9090">Prometheus ↗</a>
         <a href="http://127.0.0.1:16686">Jaeger ↗</a>

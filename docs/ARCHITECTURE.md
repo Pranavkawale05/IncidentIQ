@@ -55,3 +55,7 @@ SQLite retains up to 24 hours of observations and recovered incidents by default
 ## Interfaces
 
 The existing Prometheus metrics view continues to poll independently. The React additions display live scores, readiness, each service's recent states, incident evidence and a separate held-out comparison. Readiness also reports the last collection timestamp and any upstream collection error. FastAPI serves all displayed data. [README](../README.md)
+
+## Phase 3 evidence flow
+
+A second backend poller reads allowlisted Jaeger trace queries. It normalizes spans and builds an observed directed NetworkX graph. It joins abnormal paths with existing Phase 2 incidents in the SQLite store and pulls bounded JSON request logs from the participating demo sources. A separate RCA archive in the same database stores each correlated incident's evidence, rankings, and recovery state. The Phase 2 detector and its threshold policy continue independently. The React graph and evidence inspector read the typed RCA API. Ground-truth scenario manifests stay in the ignored evaluation directory. [Graph and ranking semantics](ROOT_CAUSE_ANALYSIS.md)

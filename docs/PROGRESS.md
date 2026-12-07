@@ -84,3 +84,33 @@ The demonstration uses a single checkout workload and one simulated scenario. Th
 ### Next phase
 
 After reviewing Phase 2, use observed spans and incident evidence to derive service dependencies and evaluate candidate ranking in Phase 3.
+
+## Phase 3 — Graph-based root cause analysis
+
+Added directed NetworkX edges from actual Jaeger traces, bounded evidence snapshots and correlated SQLite investigations, four ranking methods, a local five-scenario fault lab and live React graph and evidence panels. Threshold remains the default Phase 2 detector. The Phase 2 model and evaluation are independent from the new RCA dataset.
+
+| Command | Result |
+| --- | --- |
+| `docker compose config -q` | Passed |
+| `.venv/bin/python -m pytest -q` | 33 passed, including every Phase 1 and Phase 2 unit test. One existing Starlette TestClient warning |
+| `npm --prefix frontend run build` | TypeScript and Vite production build passed |
+| `python3.11 -m evaluation.rca_collect --output evaluation/data/phase3-final42 --seed 42` | Completed two development faults, two validation faults, five held-out faults and a healthy control |
+| `.venv/bin/python -m evaluation.rca_evaluate --data evaluation/data/phase3-final42 --verify-replay` | All 31 saved scores and candidate orders replayed exactly. Held-out Top-1 was 1/5 for error rate, 1/5 for anomaly score, 3/5 for PageRank, and 5/5 for hybrid |
+| `DEMO_MODE=true docker compose --progress plain up -d --no-deps --build gateway orders inventory traffic backend frontend` | Built and started the final ARM64 lab and UI while keeping the existing PostgreSQL, Prometheus, Jaeger and SQLite data |
+| `python3.11 -m scripts.verify_phase3` | Checkout 200 → 503 → 200. PostgreSQL ranked first with a failed query span and full propagation path. Investigation `8d959fc5-c2ea-483e-bd26-8b649ddafa17` recovered with the same three member IDs and persisted evidence |
+| `python3.11 scripts/verify_phase1.py` | Passed on the rebuilt stack. All three rolling 5xx rates returned to zero, and seven-span Jaeger trace `e01d7b9a9b42d4dabd9e1560b6b1fd05` correlated with an inventory log |
+| `python3.11 scripts/verify_phase2.py` | Passed with Isolation Forest artifact `iforest-v1-6d4a04f6fcb334ef`. The threshold opened one incident per service and all three original records recovered |
+| `docker compose stats --no-stream` | About 677 MiB in one container-memory snapshot, including 199 MiB for the backend. Excludes Docker Desktop overhead |
+
+A two-run pilot exposed a warmup edge case in the evaluation driver. The final collection checks all three services for healthy threshold scores before injecting faults and uses a 55-second washout. The pilot is excluded from reported results.
+
+The [RCA guide](ROOT_CAUSE_ANALYSIS.md) describes scoring, graph semantics and RCAEval compatibility. The [model evaluation](MODEL_EVALUATION.md) separates detection and RCA metrics.
+
+### Remaining limits
+
+Single-case held-out results per scenario and sampled traces limit generalization. PostgreSQL has client-side query evidence and no independent HTTP metrics. The local exclusive latency approximation assumes sequential nested calls. External RCAEval benchmarking is deferred to Phase 6 for service and span normalization and a pinned, independently scored dataset slice.
+
+
+### Next phase
+
+Phase 4 can use the archived evidence IDs and bounded read endpoints to validate deterministic investigation reports before adding the optional agent or retrieval components.

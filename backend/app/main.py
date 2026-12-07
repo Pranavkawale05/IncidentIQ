@@ -12,6 +12,9 @@ from backend.app.detection import DetectionConfig
 from backend.app.detection_api import router as detection_router
 from backend.app.incidents import Store
 from backend.app.worker import Worker
+from backend.app.rca_api import router as rca_router
+from backend.app.rca_rank import RankingConfig
+from backend.app.rca_worker import RCAWorker
 from backend.app.telemetry import (
     QUERIES, SERVICES, Metrics, RequestLog, Service, ServiceMetrics, TraceSummary,
     prometheus_query, read_json, samples,
@@ -26,6 +29,7 @@ async def lifespan(app: FastAPI):
         app.state.client = client
         state = os.getenv("INCIDENTIQ_STATE_DIR")
         app.state.detection = None
+        app.state.rca = None
         if not state:
             yield
             return
@@ -34,17 +38,21 @@ async def lifespan(app: FastAPI):
         worker = Worker(store, config, Path(os.getenv("INCIDENTIQ_ARTIFACTS", ".incidentiq/artifacts")))
         await asyncio.to_thread(worker.load_model)
         app.state.detection = worker
-        task = asyncio.create_task(worker.run(client))
+        rca = RCAWorker(store, RankingConfig.model_validate_json(os.getenv("INCIDENTIQ_RCA_CONFIG") or "{}"))
+        app.state.rca = rca
+        tasks = [asyncio.create_task(worker.run(client)), asyncio.create_task(rca.run(client))]
         try:
             yield
         finally:
-            task.cancel()
+            for task in tasks:
+                task.cancel()
             with suppress(asyncio.CancelledError):
-                await task
+                await asyncio.gather(*tasks)
 
 
-app = FastAPI(title="IncidentIQ", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="IncidentIQ", version="0.3.0", lifespan=lifespan)
 app.include_router(detection_router)
+app.include_router(rca_router)
 
 
 @app.get("/health")

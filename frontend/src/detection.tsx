@@ -68,7 +68,7 @@ function percent(value: number | null) {
   return value === null ? '—' : `${(value * 100).toFixed(1)}%`;
 }
 
-function usePolling<T>(path: string, interval = 5000) {
+export function usePolling<T>(path: string, interval = 5000) {
   const [state, setState] = useState<{ path: string; data?: T; error?: string }>({ path });
   useEffect(() => {
     let active = true;
