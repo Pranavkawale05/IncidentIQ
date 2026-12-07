@@ -22,3 +22,7 @@ docker compose restart backend
 The backend rebuilds BM25 from the validated catalog. It stores a versioned FAISS index and validates its integrity before reuse. Index identity incorporates the corpus, chunk settings, algorithm version, and encoder identity. Top-k responses deduplicate documents and expose the selected chunk ID, version, excerpt and source. Missing encoder files or initialization failures return labelled keyword-only results. Requesting semantic or hybrid without usable embeddings includes a fallback reason.
 
 Historical retrieval is separate from the runbook index. Place a JSON array of up to 25 reviewed, recovered Phase 3 investigation UUIDs in `.incidentiq/ai/history.json`. Search uses incident service overlap and excludes the current case and cases recovered after its creation. An empty allowlist produces no historical hits. Keep evaluation fixtures and held-out archives out of that file. The live demonstration used the earlier Phase 3 smoke investigation, separate from its held-out benchmark.
+
+## Expanded evaluation
+
+Phase 6 uses a separate 14-document catalog with 16 fixed labelled queries. Measurements include the real MiniLM encoder, graded relevance, no-answer queries and an untrusted-document test. The live catalog retains the ten original reviewed runbooks. [Scores and reproduction](FINAL_BENCHMARKS.md#6c-retrieval-and-investigation)

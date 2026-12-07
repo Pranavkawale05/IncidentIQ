@@ -7,20 +7,23 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "build:replay": "tsc --noEmit && vite build --config vite.replay.config.ts",
+    "preview:replay": "vite preview --config vite.replay.config.ts",
+    "test:replay": "playwright test --config playwright.replay.config.ts"
   },
   "dependencies": {
     "@xyflow/react": "12.8.2",
     "lucide-react": "0.468.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "react-router-dom": "7.6.2"
+    "react-router-dom": "7.18.7"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
     "@types/react": "19.1.2",
     "@types/react-dom": "19.1.2",
     "typescript": "5.8.3",
-    "vite": "6.4.4"
+    "vite": "6.4.6"
   }
 }

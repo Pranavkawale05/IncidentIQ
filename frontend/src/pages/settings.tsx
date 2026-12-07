@@ -1,4 +1,4 @@
-import { type Metrics, type Model, type Provider, type Run, type System, useResource, useWorkspace } from '../api';
+import { type Metrics, type Model, type Provider, type RunPreview, type System, useResource, useWorkspace } from '../api';
 import { Badge, CopyCode, Page, Panel, ResourceView, serviceLabel, Time } from '../ui';
 
 export function Settings() {
@@ -6,7 +6,7 @@ export function Settings() {
   const provider = useResource<Provider>('/api/ai/provider', 12000);
   const models = useResource<Model>('/api/models', 10000);
   const { metrics: telemetry } = useWorkspace();
-  const reports = useResource<Run[]>('/api/ai/reports?limit=12', 20000);
+  const reports = useResource<RunPreview[]>('/api/ai/reports?limit=12&preview=true', 20000);
   const latestReport = reports.error ? undefined : reports.data?.find((run) => run.state === 'completed' && run.report)?.report;
   const health = useResource<{status: string}>('/api/health', 5000);
   return <Page title="Settings" description="Readiness and configuration for the local deployment.">

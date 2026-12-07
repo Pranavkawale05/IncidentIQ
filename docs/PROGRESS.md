@@ -161,3 +161,65 @@ Independent MacBook verification recorded 11 of 12 Chrome tests passing. In the 
 An initial measurement-retention patch passed three of five repetitions. The other two rendered nodes without edges, which exposed the separate dependency on measured handle bounds. The final fix supplies both dimensions and handle coordinates with every node and fits once the viewport is initialized. The test deliberately releases telemetry after the graph first renders and checks that the node and both edges remain usable, then verifies selection, edge details and Fit View. The local Docker frontend was rebuilt. Backend tests passed again with 49 passes and six dependency warnings. TypeScript and Compose validation passed, and Vite built successfully in 1.05 seconds.
 
 The final topology test passed all five isolated repetitions in 6.8 seconds. The full Chrome run passed all 12 tests in 1.4 minutes, including the deployed routes at desktop and mobile widths and the live database fault, investigation and recovery. The live test again verified HTTP 405 for POST to the system endpoint and HTTP 403 for an Origin-bearing fault activation.
+
+## Phase 6 — Scientific benchmarking and portfolio preparation
+
+The starting tree was clean at `15d9d87`, with six commits covering the initial specification and Phases 1–5. The original Phase 2 data, v1 model and evaluation JSON, Phase 3 held-out captures and dashboard screenshots were present. The ten-service Compose stack was running after checking it through the approved Docker interface. Host Python 3.11 and the repository virtual environment were available.
+
+| Milestone | Work and verification |
+| --- | --- |
+| 6A | Collect independently seeded lab runs, freeze detector selection on validation, score held-out telemetry, verify recovery. |
+| 6B | Compare RCA rankings and ablations with independent captures. Verify external dataset provenance and compatible evidence. |
+| 6C | Add held-out retrieval and investigation cases and measure deterministic and available real local inference. |
+| 6D | Audit configuration, trust boundaries and dependencies. Measure latency and resources. |
+| 6E | Prepare read-only replay, CI, dashboard integration, deployment and portfolio documentation. |
+| 6F | Run sequential live verification, replay and browser checks, then record exact outcomes. |
+
+### 6A — Collection started
+
+The seed 642 collection is running with `--pre 25 --fault 20 --recovery 35` after stopping Compose steady traffic. The collection wrapper restores traffic on exit. The experiment keeps raw telemetry and interval labels in separate directories. See [the benchmark protocol](FINAL_BENCHMARKS.md) for reproduction and evaluation rules.
+
+- `docker compose config --quiet` passed.
+- `.venv/bin/python -m pytest -q` passed the existing 49 tests with six third-party deprecation warnings.
+- The expanded freeze, held-out replay and recovery checks are pending.
+- The frontend production build passed, including TypeScript checking. The entry chunk was 259.72 kB raw and 83.12 kB gzip. The topology chunk was 190.45 kB raw and 62.53 kB gzip.
+- After adding two Phase 6 regression tests, `.venv/bin/python -m pytest -q` passed 51 tests. The first collected steady healthy run recorded 244 successful checkout requests and 51 service-bucket observations.
+- Replayed the original Phase 2 evaluation using a temporary copy of the artifacts. Threshold F1 reproduced at 98.11% and Isolation Forest F1 and false-positive rate reproduced at 74.45% and 44.44%. The Phase 6 freeze and test commands passed an execution smoke test on a temporary historical replay. Inventory accounted for 23 of the original 32 false-positive scores. See [the investigation](FINAL_BENCHMARKS.md#original-isolation-forest-false-positives).
+- The four healthy training runs completed with 204 retained observations, no missing values, 48 warmup observations and 156 complete four-history feature vectors. Measured gateway rate ranges were 2.08–2.12 requests/s (steady), 1.00–1.24 (variable), 2.72–9.72 (burst) and 0.36–0.40 (low). The validation schedule started after all four training runs completed.
+- The six validation runs completed. `evaluation.phase6.detection freeze` selected the combined per-service forest with error and latency features, robust scaling and clipping, two prior buckets, validation-calibrated per-service cutoffs, and one-sample confirmation and recovery. Validation detected 5/5 faults at 70.71% alert-state F1 and 17.54% false-positive rate. These figures were used for selection. The held-out replay is pending all six test runs.
+- **6A verified.** Collected all 16 runs and replayed the frozen selection on six held-out runs. The selected forest cut false-positive rate from 83.33% to 16.67% versus the original forest under the common protocol. It opened alerts for 5/5 fault runs. The threshold policy scored higher bucket F1 at 66.67% versus 63.92%, and made no alert on the healthy control. The threshold remains the live default. Compose traffic restarted. The first recovery probe was denied by the host sandbox. The approved retry confirmed successful checkout and measured zero 5xx ratios on all three services. [Detailed results](FINAL_BENCHMARKS.md#held-out-detector-results)
+
+### 6B — RCA ablations and external metrics subset
+
+- Started the sequential 12-run local recapture with `python3.11 -m evaluation.phase6.rca_collect --output evaluation/data/phase6-rca-642`. It uses existing localhost fault controls, varied supplemental traffic, two repeats per scenario and two healthy controls.
+- Phase 3 held-out replay passed and reproduced the original saved rankings. Historical Hybrid Top-1 fell from 5/5 to 2/5 without local-origin tags, to 4/5 without dependencies and to 0/5 without traces. Timing and log ablations retained 5/5. The independent Phase 6 replay remains pending.
+- Downloaded and verified RCAEval Zenodo v2 RE1-OB, then ran the split export, infer and score commands on 25 external metric cases. Robust metric ranking reached 16/25 Top-1 and 24/25 Top-3. Hybrid abstained on all cases because RE1 lacks traces. [External protocol, licensing and reproduction](FINAL_BENCHMARKS.md#external-benchmark-subset)
+- **6B verified.** The second workload block completed, for 10 faults and two controls. The replay verified 34 saved rankings, evaluated both candidate views and ran six ablations. Hybrid scored 10/10 Top-1 at a 15.10 s median localisation time, falling to 4/10 without lab local-origin tags and abstaining on every case without traces. Both healthy controls had no attributions. Checkout succeeded and all measured 5xx ratios returned to zero. Two new RCAEval regression tests passed, bringing the Python suite to 53 passing tests.
+
+### 6C — Retrieval and investigator evaluation
+
+- Ran the standalone retrieval and deterministic investigator benchmark. The 14-document corpus held out 16 authored questions. Hybrid Recall@3 reached 60.7% versus 48.8% for BM25 and 70.2% for semantic retrieval. See [the scorecard](FINAL_BENCHMARKS.md#6c-retrieval-and-investigation).
+- Started the localhost-only paired Llama 3 comparison using the cached model. The Phase 4 evaluation files and production runbook catalog were preserved.
+- **6C verified.** The paired run returned eight real Llama 3 completions and one deterministic report for an archive without grounded facts. Both configurations had nine valid reports, 196/196 valid references, 38/38 verified numeric claims and 3/3 required abstentions. No injection marker entered claims or recommendations. The Python suite passed 53 tests. [Paired measurements](FINAL_BENCHMARKS.md#investigation-results)
+
+### 6D — Security and performance
+
+- Original npm scan reported two high-severity affected packages and one moderate. The patched lockfile returned zero vulnerabilities. The original Python scan reported 30 findings across seven packages including duplicate records. The isolated patched ARM64 environment returned zero known vulnerabilities and no skipped packages. Both the new Python suite and pip check passed. [Findings and residual risk](SECURITY_AUDIT.md)
+- Added a 16 KiB streamed-body limit, a five-second body-receive limit, an explicit localhost Origin check for report generation and frontend content-type, referrer and frame headers. Added regression checks for mixed-origin requests, streamed oversize bodies and report preview compatibility. The current Python suite passed 55 tests.
+- Measured 713.05 MiB total across ten Compose containers before rebuild, including 270.6 MiB backend and 12.19 MiB frontend. Docker Desktop memory was outside the snapshot. API timing identified the report-history list as the largest polled response, at up to 448,475 bytes. The dashboard now requests a compact report preview. Full report responses and default API list behavior remain available.
+- **6D verified.** The six application containers rebuilt with the patched dependencies. The standalone deterministic archive replay reproduced all nine expected causes or abstentions on the patched environment. Backend, frontend build and npm/pip re-audits passed. The post-rebuild read probe measured metrics p95 at 19.62 ms. Report-list wire payload dropped from 448,475 to 13,433 bytes with the optional preview, while p95 remained comparable. Post-rebuild container memory was 711.22 MiB, with single-snapshot conditions documented. [Performance measurements](FINAL_BENCHMARKS.md#6d-runtime-performance)
+
+### 6E — Portfolio, deployment and CI preparation
+
+- Added a standalone static replay with recorded labels, sanitized numeric telemetry, canonical report facts and no live proxy. Its separate Vite build passed. The localhost Chrome replay test passed at 390 px and observed no API or external requests.
+- The ML Evaluation page now loads the Phase 6 machine-readable snapshot by default and retains the Phase 2–4 views. Both frontend builds and TypeScript checks passed.
+- Added the read-only GitHub Actions CI workflow, archive export commands, deployment guide, README benchmark summary and recruiter material. CI was prepared locally and has no deployment job. GitHub Pages was assessed as an optional static host.
+- **6E verified locally.** The latest live dashboard browser suite, sequential fault verification and replay reproducibility checks are tracked under 6F.
+
+### 6F — Final verification
+
+- Replayed the frozen detector, expanded RCA and ablations, external metric rankings, retrieved hits, deterministic investigator reports and static recording in the patched Python environment using `.incidentiq/phase6-venv/bin/python -m evaluation.phase6.verify`. All six checks passed. The aggregate dashboard snapshot and sanitized recording also matched their regenerated files byte-for-byte.
+- The final Python suite passed 55 tests, including the real local index test, with four FAISS-related deprecation warnings. Pip check, TypeScript, both production builds, Compose configuration, local Markdown link targets and `git diff --check` passed.
+- Started the final live regression sequence against the rebuilt Compose stack. Original Phase 2–4 dashboard artifacts and all saved screenshots were unchanged in the Git diff.
+- The final sequential Phase 1–4 checks and all 12 Chrome dashboard tests passed. The separate static replay test passed. The final read-only recovery probe confirmed checkout success and 0.0 Prometheus 5xx ratios at gateway, orders and inventory. The lab remains running. [Exact commands and observed results](FINAL_VERIFICATION.md)
+- Three extra repetitions of the topology regression passed in 3.9 seconds. **6F verified locally.** No commits, pushes, public deployment or hosted CI execution occurred.

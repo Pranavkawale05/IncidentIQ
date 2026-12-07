@@ -50,3 +50,7 @@ python3.11 -m scripts.verify_phase4 --expect-mode ollama
 ```
 
 Groq uses its fixed chat endpoint. Enabling it requires `INCIDENTIQ_AI_PROVIDER=groq`, a chosen `INCIDENTIQ_AI_MODEL`, a local `GROQ_API_KEY`, and explicit `INCIDENTIQ_ALLOW_CLOUD_EVIDENCE=true`. This mode can send selected redacted evidence facts outside the machine. Enable it only with authorization and keep keys in the ignored `.env`. The configuration route exposes mode, model and whether the configuration is complete. It never returns the key.
+
+## Phase 6 verification
+
+The expanded archived and modified cases measured numeric grounding, citation validity, abstention, actual local Llama 3 token usage and latency. The provider remains a constrained highlight selector. The dashboard polls compact report previews and loads the full report by ID. [Paired benchmark](FINAL_BENCHMARKS.md#investigation-results) · [Audit](SECURITY_AUDIT.md)

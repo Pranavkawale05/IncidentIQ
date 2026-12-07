@@ -56,7 +56,7 @@ RCAEval's code repository lists an MIT license. The Zenodo v2 source dataset is 
 
 The upstream full benchmark recommends Ubuntu, eight cores, 16 GB RAM and about 50 GB of disk. The current README targets Python 3.14 and also lists 3.12 and 3.13, outside IncidentIQ's 3.11 environment. A per-case Parquet download would avoid the 1.2 GB compressed RE2-OB archive. [Upstream prerequisites](https://github.com/phamquiluan/RCAEval#prerequisites) · [Archive metadata](https://zenodo.org/records/14590730)
 
-Full benchmarking is deferred to Phase 6. The adapter needs to translate flat trace/span/parent IDs, timings and status codes into normalized spans, derive null-aware service metrics from dataset-specific columns, and replace the lab-only component allowlist and local-origin attribute. Cases missing a signal should retain the same abstention rules. RE2-OB or RE3-OB with a trace-bearing case selected by a pinned manifest is a suitable compatibility target. No RCAEval cases were executed and there are no external benchmark scores. [Case schema and coverage](https://huggingface.co/datasets/phamquiluan/RCAEval#layout)
+Phase 6 executed a checksum-verified, metrics-only RE1-OB subset. Robust metric ranking placed 16 of 25 cases first. Hybrid abstained on all 25 because the subset does not supply traces. RE2 and RE3 remain targets for a multi-source adapter. [External protocol and scores](FINAL_BENCHMARKS.md#external-benchmark-subset)
 
 ## Limits
 

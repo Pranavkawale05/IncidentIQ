@@ -84,3 +84,7 @@ The machine-readable result is in the local ignored directory `evaluation/data/p
 ## Phase 4 retrieval and investigation
 
 The Phase 2 and Phase 3 measurements above retain their original protocols and results. Phase 4 runs a separate fixed set of twelve retrieval questions, five authored investigation fixtures, four invalid draft checks, and two real local model-assisted comparisons. The live investigation smoke uses an independently observed local database failure. [Phase 4 methods and measured results](AI_EVALUATION.md)
+
+## Phase 6 protocols and results
+
+The Phase 6 common detector protocol compares confirmed alert states on independent diverse runs. The local RCA recapture adds workload variation and evidence ablations. A separate RCAEval RE1-OB metrics subset provides an external comparison. The historical numbers above retain their respective original measurement definitions. [Full Phase 6 benchmark report](FINAL_BENCHMARKS.md)

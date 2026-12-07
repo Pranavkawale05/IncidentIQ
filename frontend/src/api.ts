@@ -38,6 +38,7 @@ export type Report = {
   citations: Citation[]; missing: string[]; limitations: string[];
 };
 export type Run = { id: string; incident_id: string; version: number; state: string; steps: string[]; elapsed_ms: number | null; error: string | null; workflow: string; created_at: string; report: Report | null };
+export type RunPreview = Omit<Run, 'report'> & { report: Pick<Report, 'execution_mode' | 'probable_cause' | 'summary'> | null };
 export type Provider = { mode: string; configured: boolean; model: string | null; reason: string | null };
 export type System = {
   environment: string; demo_enabled: boolean | null; knowledge: { ready: boolean; embedding: string | null; version: string; fallback: string | null; topics: string[]; documents: number } | null;

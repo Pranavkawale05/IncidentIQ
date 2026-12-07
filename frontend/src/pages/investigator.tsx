@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrainCircuit, Check, Circle, FileDown, GitBranch, Play, RefreshCw } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { type Citation, type Fact, type Provider, type Report, type Run, type Summary, params, request, useResource } from '../api';
+import { type Citation, type Fact, type Provider, type Report, type Run, type RunPreview, type Summary, params, request, useResource } from '../api';
 import { Badge, Empty, Failure, format, methodLabel, Page, Panel, ResourceView, serviceLabel, short, Time } from '../ui';
 import { Candidates, EvidenceDetail, EvidenceLinks } from './incidents';
 
@@ -85,13 +85,13 @@ export function Investigator() {
   const provider = useResource<Provider>('/api/ai/provider', 20000);
   const incident = query.get('incident') ?? incidents.data?.[0]?.id ?? '';
   const picked = query.get('report');
-  const history = useResource<Run[]>(incident ? params('/api/ai/reports', { incident_id: incident, limit: 15 }) : null, 6000);
+  const history = useResource<RunPreview[]>(incident ? params('/api/ai/reports', { incident_id: incident, limit: 15, preview: 'true' }) : null, 6000);
   const reportId = picked ?? history.data?.[0]?.id;
   const [submitted, setSubmitted] = useState<Run>();
   const submittedRun = submitted?.incident_id === incident && submitted.id === reportId ? submitted : undefined;
   const summary = history.data?.find((entry) => entry.id === reportId) ?? submittedRun;
   const run = useResource<Run>(reportId ? `/api/ai/reports/${encodeURIComponent(reportId)}` : null, summary && ['failed','completed'].includes(summary.state) ? 0 : 1200);
-  const active = (run.data?.incident_id === incident ? run.data : undefined) ?? summary;
+  const active = (run.data?.incident_id === incident ? run.data : undefined) ?? (summary && { ...summary, report: null });
   const controller = useRef<AbortController | null>(null);
   const [busy, mark] = useState(false);
   const [error, fail] = useState('');

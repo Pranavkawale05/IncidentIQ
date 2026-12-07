@@ -1,7 +1,7 @@
 import { Activity, ArrowDown, ArrowUpRight, ChartNoAxesCombined, CircleAlert, GitBranch, Layers3, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { type Current, type Graph, type Log, type MetricKey, type Metrics, type Model, type Run, type Scored, type Service, type ServiceMetrics, type Summary, type Trace, params, useResource, useWorkspace } from '../api';
+import { type Current, type Graph, type Log, type MetricKey, type Metrics, type Model, type RunPreview, type Scored, type Service, type ServiceMetrics, type Summary, type Trace, params, useResource, useWorkspace } from '../api';
 import { aligned, Chart, metricLabels, palette } from '../charts';
 import { Badge, Empty, Failure, format, LinkButton, methodLabel, Page, Panel, pct, ResourceView, ServiceName, serviceLabel, services, short, stamp, time, TextLink, Time } from '../ui';
 
@@ -69,7 +69,7 @@ export function Overview() {
   const active = useResource<Summary[]>('/api/rca/incidents?status=active&limit=50', 8000);
   const recovered = useResource<Summary[]>('/api/rca/incidents?status=recovered&limit=50', 15000);
   const recent = useResource<Summary[]>('/api/rca/incidents?limit=6', 8000);
-  const reports = useResource<Run[]>('/api/ai/reports?limit=12', 12000);
+  const reports = useResource<RunPreview[]>('/api/ai/reports?limit=12&preview=true', 12000);
   const history = useResource<Scored[]>('/api/anomalies/history?service=gateway&limit=24', 10000);
   const [metric, select] = useState<MetricKey>('requests_per_second');
   const [window, setWindow] = useState(120);

@@ -87,7 +87,8 @@ class Investigation(BaseModel):
 
 def rank(
     traces: list[Trace], metrics: list[MetricEvidence], incidents: list[Incident],
-    logs: list[RequestLog], config: RankingConfig,
+    logs: list[RequestLog], config: RankingConfig, *, dependency_evidence: bool = True,
+    nodes: tuple[str, ...] = NODES,
 ) -> tuple[list[Ranking], list[Evidence]]:
     refs: dict[str, Evidence] = {}
     supports = defaultdict(list)
@@ -104,14 +105,14 @@ def rank(
         return identifier
 
     for trace in traces:
-        links, incomplete = trace_calls(trace, config.slow_ms)
+        links, incomplete = trace_calls(trace, config.slow_ms) if dependency_evidence else ([], True)
         calls.extend(links)
         children = defaultdict(list)
         for span in trace.spans:
             children[span.parent].append(span)
         for span in trace.spans:
             node = span.database or span.service
-            if node not in NODES or (span.kind != "server" and not span.database):
+            if node not in nodes or (span.kind != "server" and not span.database):
                 continue
             direct_clients = [child for child in children[span.id]
                               if child.kind == "client" and child.service == span.service]
@@ -172,13 +173,13 @@ def rank(
                 trace_id=entry.trace_id, span_id=entry.span_id,
             ))
     traced_graph = observed_graph([call for call in calls if (call.propagated_error or call.slow_chain)])
-    seeds = {node: float(node in onset) for node in NODES}
+    seeds = {node: float(node in onset) for node in nodes}
     graph_scores = (nx.pagerank(traced_graph, personalization=seeds, weight=None)
                     if any(seeds.values()) and bad_links else {})
     timing_origin = min(onset.values(), default=None)
-    paths_by_node = {node: trace_paths(calls, node) for node in NODES}
+    paths_by_node = {node: trace_paths(calls, node) for node in nodes}
     details = {}
-    for node in NODES:
+    for node in nodes:
         own_signal = node in local or node in exclusive
         offset = (onset[node] - timing_origin).total_seconds() if node in onset else None
         details[node] = {
@@ -192,7 +193,7 @@ def rank(
         }
     scores = {
         "error_rate": max_errors, "anomaly_score": severity, "graph": graph_scores,
-        "hybrid": {node: sum(details[node].values()) for node in NODES},
+        "hybrid": {node: sum(details[node].values()) for node in nodes},
     }
     def selected_support(node: str) -> list[str]:
         identifiers = list(dict.fromkeys(supports[node]))

@@ -23,6 +23,7 @@ class Manifest(BaseModel):
     affected_services: list[Service]
     fault_onset: tuple[AwareDatetime, AwareDatetime] | None
     fault_reset: tuple[AwareDatetime, AwareDatetime] | None
+    replay_gap: tuple[AwareDatetime, AwareDatetime] | None = None
 
     def label(self, observation: Observation) -> bool | None:
         if self.fault_onset is None or self.fault_reset is None or observation.service not in self.affected_services:
@@ -50,7 +51,9 @@ class Example:
     label: bool | None
 
 
-def load_runs(directory: Path, splits: tuple[str, ...]) -> dict[str, list[Run]]:
+def load_runs(
+    directory: Path, splits: tuple[str, ...], *, allow_healthy_controls: bool = False,
+) -> dict[str, list[Run]]:
     manifests = [
         Manifest.model_validate_json(path.read_text())
         for split in splits for path in (directory / "ground_truth").glob(f"{split}-*.json")
@@ -70,6 +73,8 @@ def load_runs(directory: Path, splits: tuple[str, ...]) -> dict[str, list[Run]]:
         if manifest.split == "train":
             if manifest.fault_onset or manifest.fault_reset or manifest.affected_services:
                 raise ValueError("Training runs must be healthy")
+        elif allow_healthy_controls and not (manifest.fault_onset or manifest.fault_reset or manifest.affected_services):
+            pass
         elif not (manifest.fault_onset and manifest.fault_reset and manifest.affected_services
                   and manifest.start <= manifest.fault_onset[0] <= manifest.fault_onset[1]
                   < manifest.fault_reset[0] <= manifest.fault_reset[1] < manifest.end):

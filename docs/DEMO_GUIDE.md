@@ -39,3 +39,7 @@ With no local browser binary, install Playwright Chromium explicitly using `npx 
 For manual acceptance, reload each route directly, use browser back and forward, open and dismiss mobile navigation by keyboard, inspect a chart sample and a topology edge, filter the incident queue, open an evidence chip and print a past report. Test keyword fallback by starting a lab without local embedding assets.
 
 The December 7, 2026 Chrome run passed 12 tests. The live database demonstration reached a validated report and confirmed recovery after the reset. The deployed desktop and mobile route checks ran at 1440 and 390 CSS pixels. [Verification record](PROGRESS.md) · [Screenshots](UI_DESIGN.md#browser-captures)
+
+## Replay when the live lab is unavailable
+
+Build and preview the separate static replay using [the deployment guide](DEPLOYMENT.md). It presents real archived observations with distinct healthy, fault and recovery checkpoints and a sanitized read-only investigation. Use the [portfolio script](PORTFOLIO.md#three-minute-demo-script) when recording a short demonstration.

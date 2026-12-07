@@ -1,7 +1,7 @@
 import { ArrowDownWideNarrow, ArrowUpRight, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { type Candidate, type Citation, type Incident, type Investigation, type Run, type Summary, useResource } from '../api';
+import { type Candidate, type Citation, type Incident, type Investigation, type RunPreview, type Summary, useResource } from '../api';
 import { Badge, Empty, format, LinkButton, Page, Panel, pct, ResourceView, serviceLabel, services, short, TextLink, Time } from '../ui';
 
 export function EvidenceLinks({ ids, citations, choose }: { ids: string[]; citations: Citation[]; choose: (entry: Citation) => void }) {
@@ -85,7 +85,7 @@ function Queue() {
 
 function IncidentDetail({ id }: { id: string }) {
   const item = useResource<Investigation>(`/api/rca/incidents/${encodeURIComponent(id)}`, 8500);
-  const runs = useResource<Run[]>(`/api/ai/reports?incident_id=${encodeURIComponent(id)}&limit=10`, 15000);
+  const runs = useResource<RunPreview[]>(`/api/ai/reports?incident_id=${encodeURIComponent(id)}&limit=10&preview=true`, 15000);
   const [evidence, select] = useState<Citation | null>(null);
   return <Page title={`Incident INC-${short(id)}`} description="Detection evidence, correlated services, and recovery." action={<div className="actions"><LinkButton to="/incidents">Incident queue</LinkButton><LinkButton to={`/investigator?incident=${id}`}>Investigate</LinkButton></div>}>
     <ResourceView resource={item}>{(data) => <>

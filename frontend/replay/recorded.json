@@ -1,0 +1,381 @@
+{
+  "version": "portfolio-replay-v1",
+  "scenario": "Inventory local error",
+  "capture": {
+    "start": "2026-12-07T16:50:15+00:00",
+    "fault": "2026-12-07T16:50:40.318231+00:00",
+    "reset": "2026-12-07T16:51:00.088648+00:00",
+    "end": "2026-12-07T16:51:35+00:00"
+  },
+  "points": [
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:15Z",
+      "requests_per_second": 9.841968393678734,
+      "error_ratio": 0.0,
+      "p95_ms": 24.08378378378378
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:15Z",
+      "requests_per_second": 9.838425851863702,
+      "error_ratio": 0.0,
+      "p95_ms": 23.512096774193544
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:15Z",
+      "requests_per_second": 9.801960392078415,
+      "error_ratio": 0.0,
+      "p95_ms": 9.992977528089888
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:20Z",
+      "requests_per_second": 9.84,
+      "error_ratio": 0.0,
+      "p95_ms": 24.05833333333333
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:20Z",
+      "requests_per_second": 9.84039361574463,
+      "error_ratio": 0.0,
+      "p95_ms": 23.395652173913042
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:20Z",
+      "requests_per_second": 9.800784062725016,
+      "error_ratio": 0.0,
+      "p95_ms": 9.88061797752809
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:25Z",
+      "requests_per_second": 8.44,
+      "error_ratio": 0.0,
+      "p95_ms": 24.093354430379748
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:25Z",
+      "requests_per_second": 9.279628814847406,
+      "error_ratio": 0.0,
+      "p95_ms": 23.44642857142857
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:25Z",
+      "requests_per_second": 9.400376015040601,
+      "error_ratio": 0.0,
+      "p95_ms": 9.830882352941176
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:30Z",
+      "requests_per_second": 6.71865626874625,
+      "error_ratio": 0.0,
+      "p95_ms": 24.112000000000002
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:30Z",
+      "requests_per_second": 7.559395248380129,
+      "error_ratio": 0.0,
+      "p95_ms": 23.442307692307693
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:30Z",
+      "requests_per_second": 7.679692812287509,
+      "error_ratio": 0.0,
+      "p95_ms": 9.83453237410072
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:35Z",
+      "requests_per_second": 4.959801607935683,
+      "error_ratio": 0.0,
+      "p95_ms": 23.96666666666667
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:35Z",
+      "requests_per_second": 5.839766409343627,
+      "error_ratio": 0.0,
+      "p95_ms": 23.5
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:35Z",
+      "requests_per_second": 5.919052951527756,
+      "error_ratio": 0.0,
+      "p95_ms": 9.836538461538462
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:40Z",
+      "requests_per_second": 3.239352129574085,
+      "error_ratio": 0.0,
+      "p95_ms": 23.9875
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:40Z",
+      "requests_per_second": 4.080326426114089,
+      "error_ratio": 0.0,
+      "p95_ms": 23.5
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:40Z",
+      "requests_per_second": 4.1993281075028,
+      "error_ratio": 0.0,
+      "p95_ms": 9.981884057971016
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:45Z",
+      "requests_per_second": 2.879654441467024,
+      "error_ratio": 0.5277777777777778,
+      "p95_ms": 23.851063829787233
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:45Z",
+      "requests_per_second": 2.84,
+      "error_ratio": 0.18309859154929578,
+      "p95_ms": 23.478571428571428
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:45Z",
+      "requests_per_second": 2.8797696184305255,
+      "error_ratio": 0.15277777777777776,
+      "p95_ms": 14.199999999999996
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:50Z",
+      "requests_per_second": 2.8801152046081846,
+      "error_ratio": 0.736111111111111,
+      "p95_ms": 23.82608695652174
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:50Z",
+      "requests_per_second": 2.8804608737397985,
+      "error_ratio": 0.6944444444444445,
+      "p95_ms": 22.157894736842106
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:50Z",
+      "requests_per_second": 2.8795392737162055,
+      "error_ratio": 0.6944444444444444,
+      "p95_ms": 14.200000000000006
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:50:55Z",
+      "requests_per_second": 2.88,
+      "error_ratio": 0.8194444444444444,
+      "p95_ms": 23.74418604651163
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:50:55Z",
+      "requests_per_second": 2.880115204608184,
+      "error_ratio": 0.7777777777777778,
+      "p95_ms": 21.14285714285714
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:50:55Z",
+      "requests_per_second": 2.8797696184305255,
+      "error_ratio": 0.7777777777777778,
+      "p95_ms": 9.727272727272725
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:00Z",
+      "requests_per_second": 2.92,
+      "error_ratio": 0.8904109589041096,
+      "p95_ms": 23.755681818181817
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:00Z",
+      "requests_per_second": 2.88,
+      "error_ratio": 0.8611111111111112,
+      "p95_ms": 19.599999999999994
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:00Z",
+      "requests_per_second": 2.9201168046721864,
+      "error_ratio": 0.8493150684931507,
+      "p95_ms": 9.083333333333334
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:05Z",
+      "requests_per_second": 2.88,
+      "error_ratio": 0.9166666666666667,
+      "p95_ms": 23.74418604651163
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:05Z",
+      "requests_per_second": 2.920116804672187,
+      "error_ratio": 0.904109589041096,
+      "p95_ms": 18.156249999999993
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:05Z",
+      "requests_per_second": 2.8805761152230445,
+      "error_ratio": 0.9166666666666666,
+      "p95_ms": 7.428571428571424
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:10Z",
+      "requests_per_second": 2.88,
+      "error_ratio": 0.38888888888888895,
+      "p95_ms": 23.941176470588236
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:10Z",
+      "requests_per_second": 2.92,
+      "error_ratio": 0.726027397260274,
+      "p95_ms": 21.08928571428571
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:10Z",
+      "requests_per_second": 2.920116804672187,
+      "error_ratio": 0.7534246575342466,
+      "p95_ms": 11.312499999999986
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:15Z",
+      "requests_per_second": 2.8797696184305255,
+      "error_ratio": 0.18055555555555555,
+      "p95_ms": 23.92
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:15Z",
+      "requests_per_second": 2.880115204608184,
+      "error_ratio": 0.22222222222222224,
+      "p95_ms": 23.3125
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:15Z",
+      "requests_per_second": 2.8803456414769775,
+      "error_ratio": 0.2222222222222222,
+      "p95_ms": 15.999999999999996
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:20Z",
+      "requests_per_second": 2.88,
+      "error_ratio": 0.09722222222222224,
+      "p95_ms": 23.9811320754717
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:20Z",
+      "requests_per_second": 2.8798848046078156,
+      "error_ratio": 0.1388888888888889,
+      "p95_ms": 23.5
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:20Z",
+      "requests_per_second": 2.8802304184334746,
+      "error_ratio": 0.13888888888888887,
+      "p95_ms": 17.285714285714278
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:25Z",
+      "requests_per_second": 2.840113604544182,
+      "error_ratio": 0.01408450704225352,
+      "p95_ms": 23.97596153846154
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:25Z",
+      "requests_per_second": 2.879884804607816,
+      "error_ratio": 0.05555555555555555,
+      "p95_ms": 23.650000000000002
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:25Z",
+      "requests_per_second": 2.8398864045438184,
+      "error_ratio": 0.056338028169014086,
+      "p95_ms": 17.392857142857135
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:30Z",
+      "requests_per_second": 2.880576115223044,
+      "error_ratio": 0.0,
+      "p95_ms": 23.9811320754717
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:30Z",
+      "requests_per_second": 2.8398864045438184,
+      "error_ratio": 0.0,
+      "p95_ms": 23.634615384615387
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:30Z",
+      "requests_per_second": 2.879424115176965,
+      "error_ratio": 0.0,
+      "p95_ms": 17.285714285714278
+    },
+    {
+      "service": "gateway",
+      "timestamp": "2026-12-07T16:51:35Z",
+      "requests_per_second": 2.840454472715634,
+      "error_ratio": 0.0,
+      "p95_ms": 24.01388888888889
+    },
+    {
+      "service": "orders",
+      "timestamp": "2026-12-07T16:51:35Z",
+      "requests_per_second": 2.84,
+      "error_ratio": 0.0,
+      "p95_ms": 23.634615384615383
+    },
+    {
+      "service": "inventory",
+      "timestamp": "2026-12-07T16:51:35Z",
+      "requests_per_second": 2.839545672692369,
+      "error_ratio": 0.0,
+      "p95_ms": 11.687499999999993
+    }
+  ],
+  "report": {
+    "mode": "deterministic",
+    "cause": "inventory",
+    "facts": [
+      "Phase 3 ranks inventory first (heuristic score 7.20798).",
+      "Observed gateway 5xx ratio reached 55.0% in anomalous windows.",
+      "Observed gateway p95 reached 30.2 ms in anomalous windows."
+    ],
+    "trace_count": 18,
+    "citation_count": 50,
+    "workflow_steps": 8
+  }
+}

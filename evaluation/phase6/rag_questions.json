@@ -1,0 +1,18 @@
+[
+  {"id":"holdout-01","query":"Traffic all but disappears overnight, yet probe responses keep arriving. Do we have enough individual observations to judge the tail?","grades":{"rb-volume":3,"rb-latency":2,"rb-prometheus":1}},
+  {"id":"holdout-02","query":"The request looks like it reached payment before the caller started. How should I reconcile the two observation clocks?","grades":{"rb-clock":3,"rb-tracing":2}},
+  {"id":"holdout-03","query":"The API owners blame the datastore, but the failing request contains a clean read and an error in the code that handles availability.","service":"inventory","grades":{"rb-inventory":3,"rb-dependency":2,"rb-postgres":1}},
+  {"id":"holdout-04","query":"There is no failed SQL statement in the sample. The client dropped out before reaching query execution.","service":"postgres","grades":{"rb-connection":3,"rb-postgres":2}},
+  {"id":"holdout-05","query":"Every hop returns the same error to the caller. Which first piece of evidence tells me whether they share a single cause?","grades":{"rb-dependency":3,"rb-tracing":2,"rb-http-5xx":1}},
+  {"id":"holdout-06","query":"Customers are successful again but the five-minute rollup still shows yesterday's pattern. How should I decide whether the alert can close?","grades":{"rb-recovery":3,"rb-prometheus":1}},
+  {"id":"holdout-07","query":"The entry point responds with a failure before the order service sees any work.","service":"gateway","grades":{"rb-gateway":3,"rb-dependency":2}},
+  {"id":"holdout-08","query":"The datastore call ran and returned a division-by-zero error. Is this evidence that the database socket is broken?","service":"postgres","grades":{"rb-connection":3,"rb-postgres":3}},
+  {"id":"holdout-09","query":"One service has no time series but its recent trace is present. What can I report without guessing?","grades":{"rb-telemetry":3,"rb-prometheus":2,"rb-tracing":1}},
+  {"id":"holdout-10","query":"Requests are completing but the slowest few take much longer. The remote call looks short.","grades":{"rb-latency":3,"rb-tracing":2}},
+  {"id":"holdout-11","query":"A downstream segment appears in the exporter with a parent identifier nobody can resolve. Can I still report a complete path?","grades":{"rb-tracing":3,"rb-telemetry":2}},
+  {"id":"holdout-12","query":"A new scrape target responds, but the time series expression has fewer than two counter samples.","grades":{"rb-prometheus":3,"rb-telemetry":2}},
+  {"id":"holdout-13","query":"Can we restore the PostgreSQL snapshot from object storage to a new cluster?","service":"postgres","grades":{}},
+  {"id":"holdout-14","query":"How do I renew the TLS certificate that expired on the ingress gateway?","service":"gateway","grades":{}},
+  {"id":"holdout-15","query":"Checkout returned 503 and inventory recorded a database query failure. Which observations support a storage-boundary diagnosis?","grades":{"rb-postgres":3,"rb-connection":2,"rb-dependency":1}},
+  {"id":"holdout-16","query":"Two carts arrived far apart and the rate dipped below the alert floor. Can low volume alone establish an outage?","grades":{"rb-volume":3,"rb-telemetry":2}}
+]

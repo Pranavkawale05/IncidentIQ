@@ -1,6 +1,6 @@
 import { Circle, FlaskConical, Play, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { type Current, type Log, type Model, type Run, type Service, type Summary, type System, useResource, useWorkspace } from '../api';
+import { type Current, type Log, type Model, type RunPreview, type Service, type Summary, type System, useResource, useWorkspace } from '../api';
 import { Badge, CopyCode, Failure, Page, Panel, serviceLabel, TextLink, Time } from '../ui';
 
 const scenarios: { key: string; name: string; service: Service; port: number; description: string }[] = [
@@ -27,7 +27,7 @@ export function Laboratory() {
   const { system } = useWorkspace();
   const current = useResource<Current>('/api/anomalies/current', 3500);
   const incidents = useResource<Summary[]>('/api/rca/incidents?limit=30', 5000);
-  const reports = useResource<Run[]>('/api/ai/reports?limit=10', 6000);
+  const reports = useResource<RunPreview[]>('/api/ai/reports?limit=10&preview=true', 6000);
   const checkout = useResource<Log[]>('/api/logs?service=gateway&limit=1', 3500);
   const [observed, record] = useState(() => saved()?.observed ?? initial());
   useEffect(() => { try { sessionStorage.setItem(savedKey, JSON.stringify({ index, observed })); } catch { /* Storage can be disabled. */ } }, [index, observed]);

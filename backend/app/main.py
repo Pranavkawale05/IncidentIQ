@@ -19,6 +19,7 @@ from backend.app.rca_api import router as rca_router
 from backend.app.system_api import router as system_router
 from backend.app.rca_rank import RankingConfig
 from backend.app.rca_worker import RCAWorker
+from backend.app.request_limits import RequestBodyLimit
 from backend.app.telemetry import (
     QUERIES, SERVICES, Metrics, RequestLog, Service, ServiceMetrics, TraceSummary,
     prometheus_query, read_json, samples,
@@ -64,6 +65,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="IncidentIQ", version="0.4.0", lifespan=lifespan)
+app.add_middleware(RequestBodyLimit)
 app.include_router(detection_router)
 app.include_router(rca_router)
 app.include_router(ai_router)

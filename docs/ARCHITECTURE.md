@@ -69,3 +69,7 @@ The AI endpoints reserve one bounded, versioned SQLite job per correlated incide
 The React dashboard now has nine browser routes behind a shared sidebar and status bar. It consumes the existing metrics, detection, RCA, investigator, and retrieval contracts. Shared telemetry polling uses the shell context, while route-specific evidence polls are cancelled on navigation. The topology uses lazy-loaded React Flow, and charts render actual timestamps and nullable values. Evaluation uses API results and versioned snapshots of prior measured runs.
 
 Two read-only dashboard endpoints expose backend health and local status. `/api/system` reads fixed service status endpoints and the current backend's knowledge and retention configuration. The demonstration browser has no mutation bridge. It observes faults activated via the existing terminal route. [UI architecture and routes](UI_DESIGN.md) · [Demo walkthrough](DEMO_GUIDE.md)
+
+## Phase 6 extensions
+
+Offline collectors and scorers keep raw evidence, split manifests and frozen selections in ignored local paths. The ML Evaluation view reads a sanitized aggregate snapshot alongside its prior versions. The live API keeps full report lists for existing clients and offers an optional lightweight preview for dashboard polling. A separate Vite build renders captured telemetry and canonical report facts with no backend or provider connection. [Benchmarks](FINAL_BENCHMARKS.md) · [Operating modes](DEPLOYMENT.md)

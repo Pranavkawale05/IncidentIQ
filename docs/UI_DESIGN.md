@@ -41,3 +41,7 @@ Service badges show the configured detector's current score state. The Overview 
 ## Browser captures
 
 The local lab captures show [Overview](screenshots/overview.png), [mobile Overview](screenshots/overview-mobile.png), [Live Monitoring](screenshots/monitoring.png), [Service Topology](screenshots/topology.png), [AI Investigator](screenshots/investigator.png), and [Failure Laboratory](screenshots/laboratory.png). The images record different points in the demonstration.
+
+## Versioned results and recorded preview
+
+The Evaluation page defaults to the Phase 6 snapshot, with the earlier Phase 2–4 results available from the benchmark-version selector. The report list uses compact previews while the report-by-ID endpoint supplies verified details. The public replay is a separate application with its own entry point, visible recorded labels and no network access to the lab. [Deployment modes](DEPLOYMENT.md)

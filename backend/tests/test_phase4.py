@@ -154,6 +154,11 @@ def test_report_api_versions_and_sqlite_persistence(tmp_path, knowledge, monkeyp
         first = complete(key)
         second = complete(client.post(endpoint, json={"regenerate": True}).json()["id"])
         assert (first["version"], second["version"]) == (1, 2)
+        preview = client.get(f"/api/ai/reports?incident_id={INCIDENT}&preview=true").json()
+        assert [run["version"] for run in preview] == [2, 1]
+        assert preview[1]["report"] == {
+            field: first["report"][field] for field in ("execution_mode", "probable_cause", "summary")
+        }
         assert client.get(f"/api/ai/reports/{key}/citations").json()
         assert client.post("/api/ai/knowledge/search", json={"query": "database", "k": 300}).status_code == 422
         assert client.get("/api/ai/evaluation").json()["available"] is False

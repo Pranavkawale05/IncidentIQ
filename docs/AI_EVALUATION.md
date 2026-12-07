@@ -40,10 +40,14 @@ The model-assisted timings include local model loading and inference. Ollama rep
 
 ## Limits
 
-The labelled comparison is small and measures a constrained output format. It cannot establish general factual accuracy or prompt-injection resistance under arbitrary prompts and documents. Incomplete archive evidence may lead to abstention even if another source could localize the fault. Citations verify the implemented templates against trusted archive fields, and operational decisions still require human review. No cloud inference or external RCAEval evaluation was performed.
+The labelled comparison is small and measures a constrained output format. It cannot establish general factual accuracy or prompt-injection resistance under arbitrary prompts and documents. Incomplete archive evidence may lead to abstention even if another source could localize the fault. Citations verify the implemented templates against trusted archive fields, and operational decisions still require human review. Phase 4 used local inference and authored fixtures. Phase 6 evaluates a larger paired investigation set and a separate external metrics-only RCA experiment.
 
 ## Live investigation
 
 The final local smoke took checkout from HTTP 200 to 503 and back to 200 with the bounded PostgreSQL demo fault. All eight workflow nodes completed. The deterministic report took **29.071 ms**, ranked PostgreSQL first at heuristic score 6, and cited the failed PostgreSQL span `235dcf4546c65024` in trace `5dc2db0462b7e972a59dfec2695ec9a7`. The archived gateway metric showed a peak 5xx ratio of **32.0%** in its anomalous windows. Hybrid retrieval returned the PostgreSQL, HTTP 5xx and Prometheus runbooks for manual review. The report also linked one explicitly reviewed Phase 3 smoke incident. The API retained the first version and the regenerated recovery version. [Validated report](http://127.0.0.1:8000/api/ai/reports/a7ca21dd-2c30-4644-b0a2-e5b83daf62bd)
 
 One Docker stats snapshot measured approximately **767 MiB** total container memory, including **278 MiB** for the backend with local embeddings. Docker Desktop overhead is excluded.
+
+## Phase 6 paired archive evaluation
+
+See [the expanded retrieval and investigation benchmark](FINAL_BENCHMARKS.md#6c-retrieval-and-investigation) for the nine-case workflow, eight real Llama 3 completions and scoped injection results. The earlier authored-v1 artifact stays available.

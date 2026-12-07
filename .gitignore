@@ -11,3 +11,14 @@ evaluation/data/
 # Browser verification diagnostics
 frontend/test-results/
 frontend/playwright-report/
+
+# Local secrets, storage and standalone replay build
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.joblib
+*.onnx
+*.faiss
+dist-replay/

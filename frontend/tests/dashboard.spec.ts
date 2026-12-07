@@ -171,6 +171,9 @@ test('current detector scores do not masquerade as correlated incidents', async 
 test('evaluation shows labelled measured snapshots across all tabs', async ({ page }) => {
   await mocked(page);
   await page.goto('/evaluation');
+  await expect(page.getByRole('heading', { name: 'Held-out anomaly detection' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Selected Isolation Forest' })).toBeVisible();
+  await page.getByLabel('Benchmark version').selectOption('legacy');
   await expect(page.getByText('Phase 2 seed 42 snapshot')).toBeVisible();
   await page.getByRole('button', { name: 'Root cause analysis' }).click();
   await expect(page.getByRole('heading', { name: 'Held-out scenarios' })).toBeVisible();

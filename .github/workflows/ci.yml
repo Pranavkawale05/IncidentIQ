@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - run: python -m pip install --target .incidentiq/audit-tools pip-audit==2.10.0
+      - run: PYTHONPATH=.incidentiq/audit-tools python -m pip_audit --local
+      - run: docker compose config --quiet
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run build:replay
+      - run: npx playwright install --with-deps chromium
+      - name: Browser fixtures and read-only replay
+        run: |
+          npm run dev -- --strictPort > /tmp/incidentiq-vite.log 2>&1 &
+          live_pid=$!
+          npm run preview:replay > /tmp/incidentiq-replay.log 2>&1 &
+          replay_pid=$!
+          trap 'kill "$live_pid" "$replay_pid"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:5173/ > /dev/null
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:4173/ > /dev/null
+          npm test -- tests/dashboard.spec.ts
+          npm run test:replay

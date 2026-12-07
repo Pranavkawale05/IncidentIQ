@@ -13,12 +13,13 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from backend.app.ai_provider import Provider, ProviderStatus
-from backend.app.ai_report import Citation, Report
+from backend.app.ai_report import Citation, Fact, Report
 from backend.app.ai_retrieval import Knowledge, Search, SearchResult
 from backend.app.ai_tools import HistoryItem, reviewed_ids
 from backend.app.ai_workflow import VERSION, Workflow
 from backend.app.rca_rank import Investigation
 from backend.app.rca_worker import Archive
+from backend.app.request_limits import LOCAL_ORIGINS
 
 router = APIRouter(prefix="/api/ai", tags=["investigator"])
 log = logging.getLogger(__name__)
@@ -29,7 +30,7 @@ class GenerateRequest(BaseModel):
     model_config = {"extra": "forbid"}
 
 
-class Run(BaseModel):
+class RunInfo(BaseModel):
     id: UUID
     incident_id: UUID
     version: int
@@ -39,7 +40,31 @@ class Run(BaseModel):
     steps: list[str] = Field(default_factory=list)
     elapsed_ms: float | None = None
     error: str | None = None
+
+
+class Run(RunInfo):
     report: Report | None = None
+
+
+class ReportPreview(BaseModel):
+    execution_mode: str
+    probable_cause: str | None
+    summary: list[Fact]
+
+
+class RunPreview(RunInfo):
+    report: ReportPreview | None = None
+
+
+PREVIEW_PAYLOAD = """
+    json_set(payload, '$.report',
+        CASE WHEN json_type(payload, '$.report') = 'object' THEN json_object(
+            'execution_mode', json_extract(payload, '$.report.execution_mode'),
+            'probable_cause', json_extract(payload, '$.report.probable_cause'),
+            'summary', json_extract(payload, '$.report.summary')
+        ) ELSE NULL END
+    )
+"""
 
 
 class ResultStatus(BaseModel):
@@ -103,14 +128,16 @@ class Manager:
             row = db.execute("SELECT payload FROM ai_runs WHERE id=?", (str(key),)).fetchone()
         return Run.model_validate_json(row[0]) if row else None
 
-    def history(self, key: UUID | None, limit: int) -> list[Run]:
+    def history(self, key: UUID | None, limit: int, preview: bool = False) -> list[Run | RunPreview]:
+        projection = PREVIEW_PAYLOAD if preview else "payload"
+        schema = RunPreview if preview else Run
         with self.archive.store.connect() as db:
             if key:
-                rows = db.execute("SELECT payload FROM ai_runs WHERE incident=? ORDER BY version DESC LIMIT ?",
+                rows = db.execute(f"SELECT {projection} FROM ai_runs WHERE incident=? ORDER BY version DESC LIMIT ?",
                                   (str(key), limit)).fetchall()
             else:
-                rows = db.execute("SELECT payload FROM ai_runs ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
-        return [Run.model_validate_json(row[0]) for row in rows]
+                rows = db.execute(f"SELECT {projection} FROM ai_runs ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+        return [schema.model_validate_json(row[0]) for row in rows]
 
     def reviewed(self, current: Investigation) -> list[HistoryItem]:
         ids = reviewed_ids(self.assets / "history.json")
@@ -175,7 +202,10 @@ def manager(request: Request) -> Manager:
 
 @router.post("/incidents/{identifier}/reports", status_code=202)
 async def generate(request: Request, identifier: UUID, body: GenerateRequest) -> Run:
-    if request.headers.get("sec-fetch-site") == "cross-site":
+    origin = request.headers.get("origin")
+    if request.headers.get("sec-fetch-site") == "cross-site" or (
+        origin is not None and origin not in LOCAL_ORIGINS
+    ):
         raise HTTPException(403, "Cross-site report generation is disabled")
     service = manager(request)
     archive = await asyncio.to_thread(service.archive.get, str(identifier))
@@ -185,8 +215,10 @@ async def generate(request: Request, identifier: UUID, body: GenerateRequest) ->
 
 
 @router.get("/reports")
-def history(request: Request, incident_id: UUID | None = None, limit: int = Query(12, ge=1, le=25)) -> list[Run]:
-    return manager(request).history(incident_id, limit)
+def history(
+    request: Request, incident_id: UUID | None = None, limit: int = Query(12, ge=1, le=25), preview: bool = False,
+) -> list[Run | RunPreview]:
+    return manager(request).history(incident_id, limit, preview)
 
 
 @router.get("/reports/{identifier}")
