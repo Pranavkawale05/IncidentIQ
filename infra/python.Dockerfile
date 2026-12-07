@@ -9,9 +9,10 @@ COPY lab/ lab/
 USER 65534:65534
 
 FROM common AS backend
-COPY requirements-ml.txt .
-RUN pip install --no-cache-dir -r requirements-ml.txt \
+COPY requirements-ml.txt requirements-ai.txt ./
+RUN pip install --no-cache-dir -r requirements-ml.txt -r requirements-ai.txt \
     && mkdir /state && chown 65534:65534 /state
 COPY backend/ backend/
-ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+COPY runbooks/ runbooks/
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false TOKENIZERS_PARALLELISM=false
 USER 65534:65534

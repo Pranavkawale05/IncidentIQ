@@ -72,7 +72,7 @@ To check the raw evidence, open **Status → Target health** in Prometheus or ru
 - **Metrics.** Prometheus scrapes the three business routes' counters and latency histograms every five seconds. FastAPI queries Prometheus for 30-second rolling request and 5xx rates and a histogram estimate of p95, the latency below which roughly 95% of requests completed. The dashboard polls the read API and shows two minutes of aligned samples. Missing values appear as gaps.
 - **Traces.** The OpenTelemetry SDK creates server, outbound HTTP and database spans. W3C trace context travels on the HTTP requests, so Jaeger can reconstruct the sequence. The Collector batches spans and forwards them over OTLP to Jaeger. PostgreSQL itself has no tracing agent.
 - **Logs.** Each service writes a UTC JSON record with its status, duration, trace ID and span ID. Docker retains rotated stdout logs. The API pulls the most recent records from a fixed list of service endpoints backed by bounded in-memory buffers. This gives a distinct signal for individual request outcomes without a separate log server.
-- **Resources.** The ten services have combined configured memory limits of 1,664 MiB. This excludes Docker Desktop and build overhead. Jaeger keeps up to 3,000 traces in memory, Prometheus is configured for six hours or 128 MB of retained blocks, the lab shares one Python image, and the backend layers single-threaded ML dependencies separately.
+- **Resources.** The ten services have combined configured memory limits of 1,920 MiB. This excludes Docker Desktop and build overhead. Jaeger keeps up to 3,000 traces in memory, Prometheus is configured for six hours or 128 MB of retained blocks, the lab shares one Python image, and the backend layers single-threaded ML dependencies separately.
 
 Phase 2 scores the aligned observations and records affected services as incidents. Phase 3 correlates those incidents from observed trace paths and archives evidence for root cause ranking. See the [architecture](docs/ARCHITECTURE.md) for the feature and detector definitions.
 
@@ -146,6 +146,30 @@ Run the smoke test and the benchmark sequentially. Use a new output directory fo
 | `GET /api/rca/incidents?status=active` | Correlated incident summaries. Use `status=recovered` for history |
 | `GET /api/rca/incidents/{id}` | Saved incident membership, rankings, cited metrics, logs and traces |
 | `GET /api/rca/incidents/{id}/rankings` | All four rankings, evidence IDs and observed propagation paths |
+
+## Phase 4 AI Investigator
+
+Open a correlated incident in the dashboard and select **Investigate**. Reports use deterministic evidence rendering by default. The UI shows persisted workflow steps, cited claims, reviewed history, provenance, and manual recommendations. **Regenerate** creates another version from the incident's available archive.
+
+```sh
+.venv/bin/python -m pip install --no-cache-dir -r requirements-dev.txt
+python3.11 -m scripts.fetch_embeddings
+DEMO_MODE=true docker compose up --build -d
+python3.11 -m scripts.verify_phase4
+.venv/bin/python -m evaluation.ai_evaluate
+```
+
+The model download is optional and goes into this repository. Keyword-only retrieval is reported explicitly when local embedding assets are missing. The smoke script requires the owned lab in demo mode and resets its fault in a cleanup step. [Workflow and provider setup](docs/AGENTIC_AI.md) · [Retrieval and index](docs/RAG_PIPELINE.md) · [Evaluation](docs/AI_EVALUATION.md)
+
+| Route | Response |
+| --- | --- |
+| `POST /api/ai/incidents/{id}/reports` with `{}` | Start or reuse a report for a correlated RCA incident. Send `{"regenerate":true}` to append a version |
+| `GET /api/ai/reports/{id}` | Actual job status, completed steps, workflow version, elapsed time and report |
+| `GET /api/ai/reports?incident_id={id}` | Saved report history for the incident |
+| `GET /api/ai/reports/{id}/citations` | Archived report citations |
+| `POST /api/ai/knowledge/search` | Read-only search with query, optional service and tag, mode, and bounded top-k |
+| `GET /api/ai/provider` | Provider configuration status with model name and no secrets |
+| `GET /api/ai/evaluation` | Local evaluation output if generated |
 
 ## Development checks
 

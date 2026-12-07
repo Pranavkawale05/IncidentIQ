@@ -7,3 +7,6 @@
 !backend/__init__.py
 !backend/app/
 !backend/app/*.py
+!requirements-ai.txt
+!runbooks/
+!runbooks/catalog.json

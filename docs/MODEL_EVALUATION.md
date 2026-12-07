@@ -80,3 +80,7 @@ Seed 42 produced ten trials on December 7, 2026. The recorded evidence contains 
 All methods made zero attributions in the one healthy control. The graph baseline had no failed dependency edge for the gateway-local case. In the database case it placed PostgreSQL second, while the hybrid identified the failed database client span as local evidence for that query. The hybrid's five correct results come from five faults in a single topology. Independent workloads, simultaneous failures, and externally sourced traces may behave differently. The latency medians cover different subsets of correctly localized cases and should not be read as a speed comparison across identical inputs.
 
 The machine-readable result is in the local ignored directory `evaluation/data/phase3-final42/results.json`. RCAEval was researched and deferred. [Compatibility and blockers](ROOT_CAUSE_ANALYSIS.md#rcaeval-scope)
+
+## Phase 4 retrieval and investigation
+
+The Phase 2 and Phase 3 measurements above retain their original protocols and results. Phase 4 runs a separate fixed set of twelve retrieval questions, five authored investigation fixtures, four invalid draft checks, and two real local model-assisted comparisons. The live investigation smoke uses an independently observed local database failure. [Phase 4 methods and measured results](AI_EVALUATION.md)

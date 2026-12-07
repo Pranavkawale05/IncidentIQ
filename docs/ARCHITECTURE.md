@@ -59,3 +59,7 @@ The existing Prometheus metrics view continues to poll independently. The React 
 ## Phase 3 evidence flow
 
 A second backend poller reads allowlisted Jaeger trace queries. It normalizes spans and builds an observed directed NetworkX graph. It joins abnormal paths with existing Phase 2 incidents in the SQLite store and pulls bounded JSON request logs from the participating demo sources. A separate RCA archive in the same database stores each correlated incident's evidence, rankings, and recovery state. The Phase 2 detector and its threshold policy continue independently. The React graph and evidence inspector read the typed RCA API. Ground-truth scenario manifests stay in the ignored evaluation directory. [Graph and ranking semantics](ROOT_CAUSE_ANALYSIS.md)
+
+## Phase 4 investigator
+
+The AI endpoints reserve one bounded, versioned SQLite job per correlated incident. LangGraph orchestration uses read tools against the reservation's frozen Phase 3 archive. BM25 and optional MiniLM/FAISS search the original runbooks, and a separate allowlist gates reviewed local incident history. The report generator renders deterministic claims, optionally asks a configured model to select a few claim IDs, then validates the final report. The dashboard polls actual workflow steps and reads the saved citations and report history. Detection and graph RCA run independently of optional inference. [Workflow and security](AGENTIC_AI.md) · [Retrieval](RAG_PIPELINE.md)

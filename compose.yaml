@@ -117,20 +117,29 @@ services:
 
   backend:
     <<: *python
-    image: incidentiq-backend:phase2
+    image: incidentiq-backend:phase4
     build:
       context: .
       dockerfile: infra/python.Dockerfile
       target: backend
-    mem_limit: 256m
+    mem_limit: 512m
     environment:
       INCIDENTIQ_STATE_DIR: /state
       INCIDENTIQ_ARTIFACTS: /artifacts
+      INCIDENTIQ_AI_ASSETS: /ai
+      INCIDENTIQ_AI_PROVIDER: ${INCIDENTIQ_AI_PROVIDER:-deterministic}
+      INCIDENTIQ_AI_MODEL: ${INCIDENTIQ_AI_MODEL:-}
+      INCIDENTIQ_CHUNK_WORDS: ${INCIDENTIQ_CHUNK_WORDS:-72}
+      INCIDENTIQ_CHUNK_OVERLAP: ${INCIDENTIQ_CHUNK_OVERLAP:-12}
+      INCIDENTIQ_OLLAMA_URL: ${INCIDENTIQ_OLLAMA_URL:-http://host.docker.internal:11434}
+      INCIDENTIQ_ALLOW_CLOUD_EVIDENCE: ${INCIDENTIQ_ALLOW_CLOUD_EVIDENCE:-false}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       INCIDENTIQ_RCA_CONFIG: ${INCIDENTIQ_RCA_CONFIG:-}
       INCIDENTIQ_DETECTION_CONFIG: ${INCIDENTIQ_DETECTION_CONFIG:-}
     volumes:
       - detection-data:/state
       - ./.incidentiq/artifacts:/artifacts:ro
+      - ./.incidentiq/ai:/ai:ro
     command: [uvicorn, 'backend.app.main:app', --host, 0.0.0.0, --no-access-log]
     ports: ['127.0.0.1:8000:8000']
     depends_on: [prometheus, jaeger, gateway]

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { usePolling } from './detection';
+import { AiInvestigator } from './investigator';
 
 type Edge = {
   source: string; target: string; provenance: 'observed' | 'configured'; requests: number | null;
@@ -165,6 +166,7 @@ export function RCAPanel() {
         </select>
       </label>
       <InvestigationPanel key={selected.id} selected={selected} />
+      <AiInvestigator key={selected.id} incidentId={selected.id} />
     </>}
   </section>;
 }

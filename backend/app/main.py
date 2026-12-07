@@ -8,6 +8,9 @@ from time import time
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 
+from backend.app.ai_api import Manager, router as ai_router
+from backend.app.ai_provider import Provider
+from backend.app.ai_retrieval import Knowledge
 from backend.app.detection import DetectionConfig
 from backend.app.detection_api import router as detection_router
 from backend.app.incidents import Store
@@ -30,6 +33,7 @@ async def lifespan(app: FastAPI):
         state = os.getenv("INCIDENTIQ_STATE_DIR")
         app.state.detection = None
         app.state.rca = None
+        app.state.investigator = None
         if not state:
             yield
             return
@@ -40,19 +44,28 @@ async def lifespan(app: FastAPI):
         app.state.detection = worker
         rca = RCAWorker(store, RankingConfig.model_validate_json(os.getenv("INCIDENTIQ_RCA_CONFIG") or "{}"))
         app.state.rca = rca
+        assets = Path(os.getenv("INCIDENTIQ_AI_ASSETS", ".incidentiq/ai"))
+        knowledge = await asyncio.to_thread(
+            Knowledge, Path("runbooks/catalog.json"), assets / "models", Path(state) / "knowledge",
+            int(os.getenv("INCIDENTIQ_CHUNK_WORDS", "72")), int(os.getenv("INCIDENTIQ_CHUNK_OVERLAP", "12")),
+        )
+        investigator = Manager(rca.archive, knowledge, Provider(), assets)
+        app.state.investigator = investigator
         tasks = [asyncio.create_task(worker.run(client)), asyncio.create_task(rca.run(client))]
         try:
             yield
         finally:
+            await investigator.close()
             for task in tasks:
                 task.cancel()
             with suppress(asyncio.CancelledError):
                 await asyncio.gather(*tasks)
 
 
-app = FastAPI(title="IncidentIQ", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="IncidentIQ", version="0.4.0", lifespan=lifespan)
 app.include_router(detection_router)
 app.include_router(rca_router)
+app.include_router(ai_router)
 
 
 @app.get("/health")

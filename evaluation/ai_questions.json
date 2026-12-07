@@ -1,0 +1,14 @@
+[
+  {"id":"q01","question":"Most web requests suddenly return server-side 503 responses. What should I compare first?","relevant":["rb-http-5xx"]},
+  {"id":"q02","question":"Checkout ingress fails before it sends any request to the order handler.","relevant":["rb-gateway"]},
+  {"id":"q03","question":"Several callers repeat one downstream outage. How do I locate the origin?","relevant":["rb-dependency"]},
+  {"id":"q04","question":"Stock lookups fail but the datastore client call is successful.","relevant":["rb-inventory"]},
+  {"id":"q05","question":"A PostgreSQL client operation fails while its HTTP caller surfaces a stock error.","relevant":["rb-postgres"]},
+  {"id":"q06","question":"Responses are successful but their tail duration has increased substantially.","relevant":["rb-latency"]},
+  {"id":"q07","question":"How do I join parent span identifiers across an incomplete distributed request?","relevant":["rb-tracing"]},
+  {"id":"q08","question":"Why can counter rates go absent even when a monitored target is reachable?","relevant":["rb-prometheus"]},
+  {"id":"q09","question":"Our signals stopped arriving. What can we confidently infer about service health?","relevant":["rb-telemetry"]},
+  {"id":"q10","question":"Requests succeed after a reset while the rolling failure ratio is still above zero.","relevant":["rb-recovery"]},
+  {"id":"q11","question":"The database statement errored. Which runbooks help investigate the query and the inventory handler?","relevant":["rb-postgres","rb-inventory"]},
+  {"id":"q12","question":"A downstream error appears in several parent requests. Which guidance covers propagation and parent-span links?","relevant":["rb-dependency","rb-tracing"]}
+]

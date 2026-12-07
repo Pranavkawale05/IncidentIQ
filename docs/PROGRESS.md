@@ -114,3 +114,26 @@ Single-case held-out results per scenario and sampled traces limit generalizatio
 ### Next phase
 
 Phase 4 can use the archived evidence IDs and bounded read endpoints to validate deterministic investigation reports before adding the optional agent or retrieval components.
+
+## Phase 4 — Agentic investigation and hybrid retrieval
+
+Implemented the eight-node LangGraph workflow, scoped archive reads, authored runbooks, BM25 and optional local MiniLM/FAISS retrieval, guarded Ollama and Groq providers, deterministic evidence validation, versioned report storage, API and dashboard panel. The live default remains deterministic. Phase 2 and Phase 3 benchmarks were preserved.
+
+| Command | Actual result |
+| --- | --- |
+| `docker compose config -q` | Passed |
+| `.venv/bin/python -m pytest -q` | 47 passed, including the 33 existing tests. Six dependency deprecation warnings |
+| `npm --prefix frontend run build` | TypeScript and Vite build passed |
+| `python3.11 -m scripts.fetch_embeddings` | Downloaded the pinned ARM64 encoder and tokenizer and recorded checksums |
+| `python3.11 scripts/verify_phase1.py` | Passed metrics, seven-span trace, log correlation and recovery on the Phase 4 stack |
+| `python3.11 scripts/verify_phase2.py` | Passed threshold incident creation, deduplication and recovery with the same Isolation Forest artifact |
+| `python3.11 -m scripts.verify_phase3` | Passed live PostgreSQL attribution, grouped propagation and recovery |
+| `python3.11 -m scripts.verify_phase4` | Passed on the final build. Hybrid search and deterministic report completed in 29.071 ms, followed by recovery and a second report version |
+| `.venv/bin/python -m evaluation.ai_evaluate --ollama llama3:latest` | Compared all three retrieval modes, five deterministic fixtures, four invalid drafts and two real local LLM selections with token counts |
+| `docker compose stats --no-stream` | About 767 MiB across containers, 278 MiB for the backend in one snapshot |
+
+The initial localhost Ollama check found the server stopped. The real comparison reused cached Llama 3 weights via a temporary loopback-only process with cloud features disabled. The process was stopped afterward. It did not change the Compose provider.
+
+### Limits and next phase
+
+Measurements come from ten authored runbooks, twelve labelled retrieval queries, five authored investigation fixtures, and the owned demo. The model selects highlights from verified facts. Incomplete archives can cause abstention, and operational recommendations require human review. Phase 5 can expand the dashboard views using the existing APIs. [Workflow](AGENTIC_AI.md) · [RAG](RAG_PIPELINE.md) · [Measured evaluation](AI_EVALUATION.md)
