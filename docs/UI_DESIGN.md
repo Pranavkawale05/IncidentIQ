@@ -45,3 +45,12 @@ The local lab captures show [Overview](screenshots/overview.png), [mobile Overvi
 ## Versioned results and recorded preview
 
 The Evaluation page defaults to the Phase 6 snapshot, with the earlier Phase 2–4 results available from the benchmark-version selector. The report list uses compact previews while the report-by-ID endpoint supplies verified details. The public replay is a separate application with its own entry point, visible recorded labels and no network access to the lab. [Deployment modes](DEPLOYMENT.md)
+
+
+## Phase 7 recorded workspace
+
+The public shell groups nine hash routes into operations, analysis and project navigation. Every route shows the amber recorded-mode banner. On narrower displays the sidebar opens from a labelled menu button and the page grids stack. The shared chart supports keyboard sample inspection and breaks series at missing observations. React Flow is loaded on demand. A labelled selection menu offers the same evidence detail as graph selection.
+
+[Overview](screenshots/phase7/overview.jpg) · [Monitoring](screenshots/phase7/monitoring.jpg) · [Topology](screenshots/phase7/topology.jpg) · [Incidents](screenshots/phase7/incidents.jpg) · [AI Investigator](screenshots/phase7/investigator.jpg) · [Fault Laboratory](screenshots/phase7/lab.jpg) · [ML Evaluation](screenshots/phase7/evaluation.jpg) · [Knowledge Base](screenshots/phase7/knowledge.jpg) · [Settings](screenshots/phase7/settings.jpg)
+
+[Mobile Overview](screenshots/phase7/overview-mobile.jpg) · [Mobile AI Investigator](screenshots/phase7/investigator-mobile.jpg)

@@ -1,6 +1,6 @@
 # IncidentIQ — Agentic AIOps and Real-Time Root Cause Intelligence
 
-A local AIOps lab that turns live microservice telemetry into correlated incidents, explainable root-cause rankings and evidence-backed investigation reports.
+IncidentIQ correlates microservice telemetry, ranks probable root causes and verifies investigation reports against archived evidence. A nine-page public replay shows those capabilities through sanitized recordings and reproducible benchmark results.
 
 ## Portfolio description
 
@@ -10,7 +10,7 @@ I kept the application and experiments separate. The detector model was selected
 
 ## Resume bullets
 
-- Built a ten-service Docker Compose AIOps lab that correlates Prometheus metrics, OpenTelemetry traces and structured logs into incident timelines and a nine-view React dashboard.
+- Built an explainable root cause ranker that placed 10/10 held-out local faults first versus 6/10 for PageRank, and measured how attribution degraded when trace evidence was removed.
 - Collected 816 telemetry observations across 16 independent lab runs. Reduced Isolation Forest false-positive rate from 83.3% to 16.7% on a shared held-out protocol and retained the higher-F1 threshold policy for live alerts.
 - Implemented an eight-node LangGraph investigator and measured 196/196 valid evidence references over nine paired cases, including eight real local Llama 3 completions.
 
@@ -27,7 +27,7 @@ I kept the application and experiments separate. The detector model was selected
 - Robust metric ranking scored 16/25 Top-1 on the RCAEval RE1-OB subset with known onset. Hybrid abstained on all 25 due to missing traces.
 - Hybrid retrieval improved Recall@3 from 48.8% for BM25 to 60.7% on 14 answerable questions. Semantic retrieval achieved 70.2%.
 - Both investigator configurations produced nine valid reports, 196 valid references and three expected abstentions. Eight cases generated actual Llama 3 highlights.
-- The public build is a read-only recorded demo prepared and locally verified. All reported accuracy figures come from local or small external benchmark cases.
+- Phase 7 adds a locally implemented nine-page recorded dashboard. The public URL serves the historical replay. All reported accuracy figures come from local or small external benchmark cases.
 
 ## Recruiter demonstration sequence
 
@@ -55,15 +55,23 @@ I kept the application and experiments separate. The detector model was selected
 
 IncidentIQ is a local AIOps lab that investigates the failures behind a checkout request. I built the services and captured real metrics, traces and logs from controlled workloads. The system opens incidents using a transparent detector, then ranks candidate causes from the observed dependency graph. An eight-node LangGraph workflow retrieves runbooks and writes a cited report. A local Llama 3 model can pick highlights, while the claims and attribution come from the evidence pipeline. I collected 816 observations across 16 independent runs and found that the improved forest reduced false positives substantially, while a threshold policy still led on held-out F1. Hybrid RCA ranked ten of ten local faults first with full instrumentation. Removing trace evidence made it abstain. The dashboard shows those trade-offs alongside the live evidence.
 
+## 30-second recruiter introduction
+
+I built IncidentIQ to trace checkout failures across a four-component request path. The demo replays measured telemetry, shows how the graph separates upstream errors from the likely cause, and lets reviewers open the evidence behind a verified AI report. The benchmark compares held-out detectors and shows exactly where root cause attribution stops when traces are missing.
+
 ## Three-minute demo script
 
 | Time | Screen | Narration |
 | --- | --- | --- |
-| 0:00–0:30 | Overview | “Each request crosses gateway, orders, inventory and PostgreSQL. Prometheus tracks the measured requests and errors, and Jaeger records the call path.” |
-| 0:30–1:00 | Laboratory and terminal | “I’ll activate a bounded database-query failure. The browser observes it. The terminal controls the owned lab.” |
-| 1:00–1:35 | Monitoring and topology | “The gateway and orders return errors too. The trace places the failed query at the database boundary while the upstream spans record propagation.” |
-| 1:35–2:10 | Investigator | “The workflow retrieves bounded evidence and checks every report reference. I can open this citation and see the observed event that supports the claim.” |
-| 2:10–2:40 | Reset and evaluation | “The reset restores successful checkouts. Here the measured forest improved on its old version, and the simple threshold still had higher held-out F1.” |
-| 2:40–3:00 | RCA ablation and replay | “The graph method depends on instrumentation. Without traces it abstains. This static recorded replay exposes the demo without connecting to the lab.” |
+| 0:00–0:30 | Overview and Settings | Start the guided demo and show the checkout chain, recorded-mode banner and Phase 6 experiment scope. |
+| 0:30–1:00 | Monitoring | Select Healthy workload, then compare the fault and recovery windows. Explain Prometheus lookback. |
+| 1:00–1:25 | Fault Laboratory | Play or scrub the Inventory capture. Explain the difference between an experiment marker and a detector alert. |
+| 1:25–1:50 | Topology and Incidents | Select the Orders → Inventory edge. Explain that the independent RCA trial has its own capture timestamp. |
+| 1:50–2:25 | AI Investigator | Open a span reference. Show the deterministic verifier and explain what local Llama 3 selected in the paired experiment. |
+| 2:25–3:00 | ML Evaluation | Compare detector F1, false positives and fresh alerts. Show trace ablation, external abstention and semantic Recall@3. |
+
+## Scientific limitations
+
+The local RCA score comes from ten controlled faults on one topology. Instrumentation and sampled traces influence attribution. External RE1-OB has metrics and known onset. The public investigation exposes one prior snapshot and does not support inference. Phase 7 changes how existing results are presented.
 
 [Benchmark protocols and results](FINAL_BENCHMARKS.md) · [Demonstration guide](DEMO_GUIDE.md)

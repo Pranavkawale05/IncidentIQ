@@ -1,6 +1,15 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  plugins: [{
+    name: 'preview-github-pages-path',
+    configurePreviewServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        if (request.url?.startsWith('/IncidentIQ/')) request.url = request.url.slice('/IncidentIQ'.length);
+        next();
+      });
+    },
+  }],
   root: 'replay',
   base: './',
   publicDir: false,

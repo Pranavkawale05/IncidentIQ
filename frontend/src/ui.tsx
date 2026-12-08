@@ -21,7 +21,7 @@ export function Time({ value }: { value?: string | number | null }) {
 export function Badge({ children, tone = 'neutral', dot = true }: { children: ReactNode; tone?: string; dot?: boolean }) {
   return <span className={`badge ${tone}`}>{dot && <i />}{children}</span>;
 }
-export function Page({ title, description, action, children }: { title: string; description?: string; action?: ReactNode; children: ReactNode }) {
+export function Page({ title, description, action, children }: { title: string; description?: string; action?: ReactNode; children?: ReactNode }) {
   return <><section className="page-heading"><div><h1>{title}</h1>{description && <p>{description}</p>}</div>{action}</section>{children}</>;
 }
 export function Panel({ title, description, action, children, className = '' }: { title: string; description?: string; action?: ReactNode; children: ReactNode; className?: string }) {

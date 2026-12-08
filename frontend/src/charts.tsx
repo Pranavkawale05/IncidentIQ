@@ -29,7 +29,6 @@ export function Chart({ series, unit, label, height = 240, showLegend = true }: 
   const root = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(720);
   const x1 = width - 15;
-  const timeTicks = width < 465 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
   const timestamps = [...new Set(series.flatMap((line) => line.points.map((point) => Date.parse(point.timestamp))))].sort((a, b) => a - b);
   const values = series.flatMap((line) => line.points.flatMap((point) => point.value == null ? [] : [point.value]));
   const drawable = values.length > 0 && timestamps.length > 0;
@@ -45,6 +44,7 @@ export function Chart({ series, unit, label, height = 240, showLegend = true }: 
   if (!drawable) return <div className="chart-empty" style={{ minHeight: height }}><Empty>No samples for this view.</Empty></div>;
   const start = timestamps[0];
   const end = timestamps.at(-1)!;
+  const timeTicks = start === end ? [0] : width < 465 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
   const low = Math.min(0, ...values);
   const peak = Math.max(0, ...values);
   const high = unit === '%' ? (peak === 0 ? 1 : Math.min(100, peak * 1.12)) : peak === 0 ? 1 : peak * 1.12;

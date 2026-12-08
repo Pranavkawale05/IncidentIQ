@@ -14,7 +14,7 @@ Open the dashboard at `http://127.0.0.1:5173`. Use terminal commands from [the d
 
 ## Public portfolio replay
 
-The public entry point is a standalone static build. It displays the recorded lab mode prominently. The playback controls select actual retained observations before, during and after a simulated inventory fault. The sanitized report comes from another burst-workload trial of the same scenario and is labelled accordingly. The public files contain numeric observations, canonical report facts and aggregate benchmark summaries. No account, API, database, provider key, fault route or command channel is required.
+The existing [public demonstration](https://pranavkawale05.github.io/IncidentIQ/) serves the historical single-page replay. The locally implemented Phase 7 dashboard adds nine read-only pages, six original detector recordings, independent RCA evidence, a deterministic investigation excerpt and a guided recruiter experience.
 
 ```sh
 npm --prefix frontend ci
@@ -22,19 +22,10 @@ npm --prefix frontend run build:replay
 npm --prefix frontend run preview:replay
 ```
 
-Open `http://127.0.0.1:4173`. The separate Vite build writes only the static site to `frontend/dist-replay`. Asset URLs are relative to support project subpaths. The page's content security policy disables network fetches and form actions. The browser test verifies that switching metrics and replay stages sends no API or external request.
+Open `http://127.0.0.1:4173/IncidentIQ/#/`. The root path also works. The checked-in export is sufficient for preview. See the [data provenance and export commands](PHASE7_DATA_PROVENANCE.md) to reproduce the projection with the ignored source captures.
 
-To refresh recorded exports from verified local artifacts:
+## GitHub Pages
 
-```sh
-.venv/bin/python -m evaluation.phase6.export_replay --output frontend/replay/recorded.json
-python3.11 -m evaluation.phase6.export_summary --output frontend/src/data/phase6-2026-12-07.json
-```
+The existing Pages workflow builds `frontend/dist-replay` and uploads that directory on a push to `master` or an authorized workflow dispatch. CI and Pages use Ubuntu 24.04. The relative asset base and hash routes preserve the existing project URL and allow direct links to public pages. Review the security and browser results before authorizing any push to master, which triggers publication automatically.
 
-Review both exports before sharing. Source captures, full citation IDs, raw logs, exact trace IDs, SQLite files, external dataset archives and model assets remain in local ignored directories. The replay's published report facts use a whitelist of canonical claim types.
-
-## Hosting option
-
-GitHub Pages can serve the static output from a public repository on GitHub Free. Its published site size limit is 1 GB and soft bandwidth limit is 100 GB per month. This build is about 226 kB before compression and needs no persistent disk, build server at request time or sleeping backend. The Pages service has platform usage terms and logs visitor IP addresses for security. The replay acquires no application visitor data. [GitHub Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [GitHub Pages hosting and data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
-
-After publication is approved, configure a Pages source that serves only `frontend/dist-replay` output, then verify the recorded label, nested asset URLs and absence of API requests in the hosted page. Ordinary CI builds and tests the replay with read-only repository permissions. No deployment workflow is enabled. No hosting account or public deployment was created during this phase.
+[Public architecture](PHASE7_PUBLIC_ARCHITECTURE.md) · [Security verification](PHASE7_SECURITY_VERIFICATION.md) · [Final verification](PHASE7_FINAL_VERIFICATION.md)

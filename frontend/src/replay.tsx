@@ -1,77 +1,102 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { MetricKey } from './api';
-import { Chart, metricLabels, palette } from './charts';
-import { Badge, Panel, serviceLabel, Time } from './ui';
-import recording from '../replay/recorded.json';
-import benchmarks from './data/phase6-2026-12-07.json';
+import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Activity, BookOpen, BrainCircuit, ChartNoAxesCombined, CircleDot, FlaskConical, Gauge, Menu, Network, Settings, X } from 'lucide-react';
+import { Badge, Load } from './ui';
+import { data, project } from './replay/data';
+import { Overview, Monitoring, Lab } from './replay/telemetry';
+import { Incidents, Investigator, Knowledge, System } from './replay/workspaces';
+import { ReplayContext } from './replay/components';
+import { Tour } from './replay/tour';
 import './style.css';
 import './replay.css';
 
-const services = ['gateway', 'orders', 'inventory'] as const;
-const checkpoints = [
-  { label: 'Healthy workload', timestamp: recording.capture.fault, copy: 'Requests before the simulated fault.' },
-  { label: 'Fault window', timestamp: recording.capture.reset, copy: 'Observed requests up to the reset.' },
-  { label: 'Recovery', timestamp: recording.capture.end, copy: 'Full recording, including the recovery period.' },
-];
+const Topology = lazy(() => import('./replay/topology'));
+const Evaluation = lazy(() => import('./replay/evaluation'));
+const navigation = [
+  ['/', 'Overview', Gauge, Overview], ['/monitoring', 'Monitoring', Activity, Monitoring],
+  ['/topology', 'Service Topology', Network, Topology], ['/incidents', 'Incidents', CircleDot, Incidents],
+  ['/investigator', 'AI Investigator', BrainCircuit, Investigator], ['/lab', 'Fault Laboratory', FlaskConical, Lab],
+  ['/evaluation', 'ML Evaluation', ChartNoAxesCombined, Evaluation],
+  ['/knowledge', 'Knowledge Base', BookOpen, Knowledge], ['/settings', 'Settings', Settings, System],
+] as const;
+const navGroups = [
+  ['Operations', navigation.slice(0, 4)], ['Analysis', navigation.slice(4, 8)],
+  ['Project', navigation.slice(8)],
+] as const;
 
 function Replay() {
-  const [selected, setSelected] = useState(2);
-  const [metric, setMetric] = useState<MetricKey>('error_ratio');
-  const checkpoint = checkpoints[selected];
-  const [label, unit] = metricLabels[metric];
-  const series = services.map((service, index) => ({
-    label: serviceLabel(service), color: palette[index],
-    points: recording.points.filter((point) => point.service === service &&
-      Date.parse(point.timestamp) <= Date.parse(checkpoint.timestamp)).map((point) => ({
-        timestamp: point.timestamp,
-        value: point[metric] == null ? null : point[metric] * (metric === 'error_ratio' ? 100 : 1),
-      })),
-  }));
-  const rca = benchmarks.rca.all_services.hybrid;
-  const robust = benchmarks.external.methods.incidentiq_anomaly;
-  return <main className="replay-page">
-    <header className="page-heading">
-      <div><h1>IncidentIQ</h1><p>Root cause intelligence for a local checkout service.</p></div>
-      <Badge tone="warning">Recorded lab replay</Badge>
-    </header>
-    <Panel title={recording.scenario} description="Captured Prometheus telemetry from a controlled local lab run.">
-      <div className="tabs padded" aria-label="Replay checkpoints">
-        {checkpoints.map((stage, index) => <button key={stage.label} aria-pressed={selected === index}
-          onClick={() => setSelected(index)}>{stage.label}</button>)}
+  const [scenario, selectScenario] = useState(data.scenarios[2]);
+  const [menu, setMenu] = useState(false);
+  const [tour, setTour] = useState<number | null>(null);
+  const location = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const firstRoute = useRef(true);
+  const sidebar = useRef<HTMLElement>(null);
+  const current = navigation.find(([path]) => path === location.pathname);
+  const select = (id: string) => selectScenario(previous => data.scenarios.find(item => item.id === id) ?? previous);
+
+  useEffect(() => {
+    document.title = `${current?.[1] ?? 'Page unavailable'} · IncidentIQ Recorded Demo`;
+    setMenu(false);
+    if (firstRoute.current) firstRoute.current = false;
+    else {
+      window.scrollTo(0, 0);
+      main.current?.focus();
+    }
+  }, [location.pathname, current]);
+
+  useEffect(() => {
+    if (menu) sidebar.current?.querySelector('nav a.active')?.scrollIntoView({ block: 'nearest' });
+    if (menu) sidebar.current?.querySelector<HTMLElement>('nav a.active, nav a')?.focus();
+  }, [menu]);
+
+  return <ReplayContext.Provider value={{ scenario, select, startTour: () => setTour(0) }}>
+    <div className="public-app" onKeyDown={event => {
+      if (event.key === 'Escape' && menu) {
+        setMenu(false);
+        menuButton.current?.focus();
+      }
+    }}>
+      <button className="skip" onClick={() => main.current?.focus()}>Skip to dashboard content</button>
+      {menu && <button className="scrim" aria-label="Close navigation" onClick={() => { setMenu(false); menuButton.current?.focus(); }}/>}
+      <aside ref={sidebar} id="public-navigation" className={`sidebar ${menu ? 'opened' : ''}`}>
+        <Link to="/" className="brand" onClick={() => setMenu(false)}>
+          <span className="public-mark"><Activity size={23} aria-hidden="true"/></span>
+          <span>Incident<span>IQ</span><small>ROOT CAUSE INTELLIGENCE</small></span>
+        </Link>
+        <nav aria-label="Dashboard">
+          {navGroups.map(([label, items]) =>
+            <div className="nav-section" key={label}><p>{label}</p>
+              {items.map(([path, title, Icon]) =>
+                <NavLink key={path} to={path} end onClick={() => setMenu(false)}><Icon size={17} aria-hidden="true"/>{title}</NavLink>)}
+            </div>)}
+        </nav>
+        <div className="sidebar-foot"><span className="workspace-icon"><FlaskConical size={15}/></span><div><strong>Checkout lab replay</strong><small>{data.benchmark}</small></div></div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <div className="breadcrumb">
+            <button ref={menuButton} className="icon-button mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-controls="public-navigation"
+              aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={18}/> : <Menu size={18}/>}</button>
+            <span className="public-crumb">Portfolio /</span><strong>{current?.[1] ?? 'Page unavailable'}</strong>
+          </div>
+          <a className="text-link public-source" href={project}>Source code ↗</a>
+        </header>
+        <div className="record-banner"><Badge tone="warning">RECORDED DEMO — NOT LIVE</Badge>
+          <p>Evidence from controlled local checkout experiments.</p></div>
+        {tour !== null && <Tour step={tour} setStep={setTour}/>}
+        <main ref={main} tabIndex={-1} id="public-content">
+          <Suspense fallback={<Load/>}>
+            <Routes>{navigation.map(([path, , , Component]) => <Route key={path} path={path} element={<Component/>}/>)}
+              <Route path="*" element={<><h1>Page unavailable</h1><Link to="/">Return to Overview</Link></>}/>
+            </Routes>
+          </Suspense>
+        </main>
       </div>
-      <div className="panel-body replay-chart">
-        <div className="replay-controls">
-          <p>{checkpoint.copy} <Time value={checkpoint.timestamp}/></p>
-          <label className="field">Metric
-            <select value={metric} onChange={(event) => setMetric(event.target.value as MetricKey)}>
-              {Object.entries(metricLabels).map(([key, value]) =>
-                <option key={key} value={key}>{value[0]}</option>)}
-            </select>
-          </label>
-        </div>
-        <Chart series={series} unit={unit} label={label}/>
-      </div>
-    </Panel>
-    <div className="content-grid replay-grid">
-      <Panel title="Recorded investigation" description="A separate burst-workload trial of the same fault."
-        action={<Badge>{recording.report.mode}</Badge>}>
-        <div className="panel-body stack">
-          <div className="info-row">Probable cause <strong>{recording.report.cause ? serviceLabel(recording.report.cause) : 'Insufficient evidence'}</strong></div>
-          <div className="info-row">Trace samples <strong>{recording.report.trace_count}</strong></div>
-          <div className="info-row">Evidence citations <strong>{recording.report.citation_count}</strong></div>
-          <ul className="replay-facts">{recording.report.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
-        </div>
-      </Panel>
-      <Panel title="Measured results" description={benchmarks.version}>
-        <div className="panel-body stack">
-          <div className="info-row">Hybrid RCA Top-1 <strong>{Math.round(rca.top1 * rca.faults)}/{rca.faults} local faults</strong></div>
-          <div className="info-row">External metric ranking Top-1 <strong>{Math.round(robust.top1 * benchmarks.external.cases)}/{benchmarks.external.cases} cases</strong></div>
-          <p className="muted">Local Hybrid relies on trace evidence. The external RE1 subset contains metrics only, so Hybrid abstained.</p>
-        </div>
-      </Panel>
     </div>
-  </main>;
+  </ReplayContext.Provider>;
 }
 
-createRoot(document.getElementById('root')!).render(<Replay/>);
+createRoot(document.getElementById('root')!).render(<HashRouter><Replay/></HashRouter>);

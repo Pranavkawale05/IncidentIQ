@@ -223,3 +223,39 @@ The seed 642 collection is running with `--pre 25 --fault 20 --recovery 35` afte
 - Started the final live regression sequence against the rebuilt Compose stack. Original Phase 2–4 dashboard artifacts and all saved screenshots were unchanged in the Git diff.
 - The final sequential Phase 1–4 checks and all 12 Chrome dashboard tests passed. The separate static replay test passed. The final read-only recovery probe confirmed checkout success and 0.0 Prometheus 5xx ratios at gateway, orders and inventory. The lab remains running. [Exact commands and observed results](FINAL_VERIFICATION.md)
 - Three extra repetitions of the topology regression passed in 3.9 seconds. **6F verified locally.** No commits, pushes, public deployment or hosted CI execution occurred.
+
+## Phase 7 — Public dashboard and recruiter experience
+
+Clean starting tree at `68a4a64`. Reviewed the static and live entry points, local captures and Ubuntu 24.04 workflows. The public URL and Actions pages could not be retrieved by the web tool during inspection. See [the implementation plan](PHASE7_IMPLEMENTATION_PLAN.md).
+
+### 7A — Public export
+
+Added `evaluation/phase7_export.py`, `frontend/replay/public-v2.json`, TypeScript interfaces and export tests. The offline exporter produced 306 held-out observations, five independent RCA fault snapshots, one empty RCA control and a deterministic projection matching the original published investigation excerpt. The excerpt and latest RCA snapshot for Inventory have distinct timestamps. It also exports ten explicitly reviewed runbooks. No telemetry was collected.
+
+### 7B — Public application shell
+
+Added an independent hash-routed dashboard shell with a recorded-mode banner, responsive navigation and shared presentation primitives. Replay code runs from its own Vite entry. Browser verification follows in 7F.
+
+### 7C — Public workspaces
+
+Built nine replay workspaces under `frontend/src/replay/`. The Overview and Monitoring reuse the live chart. Topology uses a separate lazy React Flow entry with explicit observed and configured edges. Incidents use archived states, and AI Investigator exposes safe evidence aliases and the eight actual workflow nodes. The Fault Laboratory plays original timestamps entirely in memory. ML Evaluation consumes the Phase 6 snapshot plus documented runtime statistics. Knowledge Base searches the reviewed local catalog.
+
+### 7D — Guided recruiter demo
+
+Added an optional seven-step tour linking the system architecture, pre-fault telemetry, playback, trace topology, archived incidents, verified investigation and scientific evaluation. Previous, next, exit and restart are supported.
+
+### 7E — Static build and security
+
+The production build retains the relative Vite asset base and separate output directory. CSP now explicitly restricts stylesheet elements to same-origin packaged assets while retaining inline style attributes for charts and React Flow. Topology and evaluation load in separate chunks. The preview server serves the same build under the GitHub Pages subpath for browser tests.
+
+### 7F — Local acceptance and regression
+
+- `.incidentiq/phase6-venv/bin/python -m pytest -q` passed 61 tests, including six export cases. Pip check passed. The historical Phase 6 verification reproduced all six checks and the Phase 7 export matched byte-for-byte.
+- `npm --prefix frontend ci --cache .npm-cache`, TypeScript, both Vite builds and `docker compose config --quiet` passed. npm and pip audits reported zero known vulnerabilities.
+- Chrome verified the nested routes and refresh at 1440, 1024 and 390 px, all interactions and no horizontal overflow. An initial route tuple mapped icons into the page body and was corrected. Visual review also identified overlapping ticks at the first playback sample, corrected in the shared chart. Bundled the existing IncidentIQ favicon to eliminate an implicit browser 404. The final replay suite passed 8 tests in 12.7 seconds with request and console checks enabled throughout.
+- The 12-test fixture/live suite passed against the owned Compose stack. The sequential Phase 1–4 smoke commands passed, and final checkout and zero-error recovery were confirmed. All 10 fixtures passed again against the final source after the chart correction.
+- Initial JavaScript measured 358,500 bytes raw and 101,707 bytes gzip. Lazy topology and evaluation assets are measured separately. The existing hosted HTML continues to point to the historical replay.
+
+### 7G — Portfolio documentation and screenshots
+
+Added the Phase 7 architecture, data provenance, security verification and final verification documents. Updated the README, deployment, portfolio and UI guides. Captured all nine desktop routes and two mobile routes using the working Chrome application. Reviewed the screenshots. Archived incident recovery timestamps, report duration and persistent report versions remain unavailable. Hosted Phase 7 CI and deployment remain pending owner approval.

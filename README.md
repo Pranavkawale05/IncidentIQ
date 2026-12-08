@@ -2,6 +2,14 @@
 
 IncidentIQ is a local AIOps lab for following a checkout request across services and seeing how an inventory failure affects upstream traffic. It provides a live telemetry dashboard, bounded demo faults, four anomaly detectors, and evidence-backed root cause investigations. It uses synthetic checkout requests against an owned demo with a real PostgreSQL read per healthy request.
 
+[Public recorded demo](https://pranavkawale05.github.io/IncidentIQ/) · [Phase 7 local preview](docs/DEPLOYMENT.md#public-portfolio-replay) · [Portfolio and interview guide](docs/PORTFOLIO.md)
+
+The enhanced nine-page public dashboard is implemented locally. The public URL still serves the historical replay. The local live dashboard uses the owned Compose stack. The static dashboard opens the checked-in recordings without Docker or a model provider.
+
+![Phase 7 recorded Overview](docs/screenshots/phase7/overview.jpg)
+
+[Recorded investigator](docs/screenshots/phase7/investigator.jpg) · [Recorded service topology](docs/screenshots/phase7/topology.jpg) · [Recorded mobile overview](docs/screenshots/phase7/overview-mobile.jpg)
+
 ## What IncidentIQ solves
 
 A failing dependency can make an entire request path return errors. IncidentIQ records what each service observed, groups related symptoms and presents a candidate cause with supporting evidence. The live threshold policy is the default. A ranked candidate is a diagnostic lead for human review.
@@ -46,7 +54,7 @@ Isolation Forest learns which healthy feature vectors are easy to separate from 
 
 ## Portfolio replay and security
 
-The separate Vite replay build combines sanitized recordings and aggregate benchmarks. It requires only static hosting and can be previewed locally without Docker. The live lab retains localhost bindings, read-only investigator tools and CLI-only fault controls. [Deployment](docs/DEPLOYMENT.md) · [Security audit](docs/SECURITY_AUDIT.md) · [Portfolio copy and interview guide](docs/PORTFOLIO.md) · [Local verification](docs/FINAL_VERIFICATION.md)
+The separate Vite replay build combines sanitized recordings and aggregate benchmarks. It requires only static hosting and can be previewed locally without Docker. The live lab retains localhost bindings, read-only investigator tools and CLI-only fault controls. [Deployment](docs/DEPLOYMENT.md) · [Security audit](docs/SECURITY_AUDIT.md) · [Portfolio copy and interview guide](docs/PORTFOLIO.md) · [Phase 6 verification](docs/FINAL_VERIFICATION.md) · [Phase 7 verification](docs/PHASE7_FINAL_VERIFICATION.md) · [Replay provenance and reproduction](docs/PHASE7_DATA_PROVENANCE.md)
 
 ## Start the lab
 
